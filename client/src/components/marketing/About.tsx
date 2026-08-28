@@ -18,13 +18,15 @@ export default function About() {
           digital products that look good and work; handling strategy, identity
           and engineering.
         </p>
-        <Link
-          href="/about"
-          className="bg-accent px-5 py-4 rounded-lg md:mx-10 group active:scale-90 hover:bg-accent/80"
-        >
-          About NXT
-          <ArrowUpRight className="inline-block ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all" />
-        </Link>
+        <div className="flex justify-end">
+          <Link
+            href="/about"
+            className="bg-accent px-5 py-4 rounded-lg text-white group active:scale-90 hover:bg-accent/80"
+          >
+            About NXT
+            <ArrowUpRight className="inline-block ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all" />
+          </Link>
+        </div>
       </div>
     </section>
   );
