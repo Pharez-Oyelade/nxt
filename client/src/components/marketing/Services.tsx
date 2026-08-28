@@ -32,17 +32,17 @@ export default function Services() {
                 className="object-cover"
               />
               <Link href={`/services/${service.slug}`}>
-                <div className="bg-background/75 dark:bg-background/50 absolute h-full w-full top-0 inset-0 z-0" />
+                <div className="bg-black/50 absolute h-full w-full top-0 inset-0 z-0" />
                 <div className="hidden md:block bg-background absolute h-full w-full top-0 inset-0 z-10 md:group-hover:-translate-y-full transition-transform duration-500 ease-in-out will-change-transform transform-translate-y-0" />
                 <div className="flex flex-col md:flex-row justify-between md:px-10 items-center z-50 relative h-full py-8 md:py-6">
-                  <div className="font-semibold w-full md:w-[35%] text-md md:text-xl">
+                  <div className="font-semibold w-full md:w-[35%] text-white sm:text-primary text-md md:text-xl group-hover:text-white transition-colors duration-800">
                     {service.subtitle}
                   </div>
 
-                  <div className="flex items-center text-6xl md:text-8xl relative text-center md:text-left">
+                  <div className="flex items-center text-6xl md:text-8xl relative text-white sm:text-primary group-hover:text-white transition-colors duration-800 text-center md:text-left">
                     <div className="w-full">
                       {service.name}
-                      <div className="absolute w-[90%] bottom-1 h-1 bg-primary md:group-hover:translate-x-0 transition-transform duration-500 md:duration-700 ease-in-out opacity-0 md:group-hover:opacity-100 will-change-transform" />
+                      <div className="absolute w-[90%] bottom-1 h-1 bg-white md:group-hover:translate-x-0 transition-transform duration-500 md:duration-700 ease-in-out opacity-0 md:group-hover:opacity-100 will-change-transform" />
                     </div>
                     <div className="w-full md:w-[25%] text-2xl md:text-3xl lg:text-5xl flex justify-center md:justify-end">
                       <ArrowUpRight
