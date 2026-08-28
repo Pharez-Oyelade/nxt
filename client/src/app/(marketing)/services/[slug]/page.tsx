@@ -239,7 +239,6 @@ export default function ServicePage() {
           </Link>
         </section>
       </main>
-      <Footer />
     </>
   );
 }

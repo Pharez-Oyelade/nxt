@@ -187,7 +187,6 @@ export default function CaseStudyClient({ study }: { study: any }) {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }
