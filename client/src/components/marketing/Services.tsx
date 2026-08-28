@@ -6,7 +6,7 @@ import { servicesData } from "@/data/services";
 
 export default function Services() {
   return (
-    <section id="services" className=" w-full py-5">
+    <section id="services" className=" w-full py-20">
       <div className="px-8 md:px-30 pb-20">
         <h3 className="text-2xl md:text-4xl font-bold font-fraunces">
           What NXT does

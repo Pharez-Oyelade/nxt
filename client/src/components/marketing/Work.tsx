@@ -44,7 +44,7 @@ export default function Work() {
     <section
       ref={containerRef}
       id="work"
-      className="bg-sidebar py-32 md:py-40 rounded-t-3xl relative z-10"
+      className="bg-sidebar pt-32 md:pt-40 pb-16 md:pb-20 -mb-[200px] rounded-t-3xl relative z-10"
     >
       <div className="max-w-7xl mx-auto px-4 md:px-10">
         <h2 className="text-5xl md:text-7xl font-fraunces font-semibold mb-16 md:mb-20 tracking-tight">
