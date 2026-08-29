@@ -143,7 +143,6 @@ export default async function BlogDetail({
           />
         </article>
       </main>
-      <Footer />
     </>
   );
 }
