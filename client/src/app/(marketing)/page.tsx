@@ -12,7 +12,7 @@ import ContactForm from "@/components/marketing/ContactForm";
 
 export default function Home() {
   return (
-    <main>
+    <>
       <Hero />
       <About />
       <Logos />
@@ -22,6 +22,6 @@ export default function Home() {
       <BlogSection />
       <Testimonials />
       <ContactForm />
-    </main>
+    </>
   );
 }

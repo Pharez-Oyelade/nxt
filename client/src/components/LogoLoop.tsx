@@ -127,6 +127,7 @@ const useImageLoader = (
 
 const useAnimationLoop = (
   trackRef: React.RefObject<HTMLDivElement | null>,
+  containerRef: React.RefObject<HTMLDivElement | null>,
   targetVelocity: number,
   seqWidth: number,
   seqHeight: number,
@@ -138,9 +139,11 @@ const useAnimationLoop = (
   const lastTimestampRef = useRef<number | null>(null);
   const offsetRef = useRef(0);
   const velocityRef = useRef(0);
+  const isVisibleRef = useRef(true);
 
   useEffect(() => {
     const track = trackRef.current;
+    const container = containerRef.current;
     if (!track) return;
 
     const prefersReduced =
@@ -159,21 +162,25 @@ const useAnimationLoop = (
     }
 
     if (prefersReduced) {
-      track.style.transform = isVertical
-        ? "translate3d(0, 0, 0)"
-        : "translate3d(0, 0, 0)";
+      track.style.transform = "translate3d(0, 0, 0)";
       return () => {
         lastTimestampRef.current = null;
       };
     }
 
     const animate = (timestamp: number) => {
+      if (!isVisibleRef.current) {
+        rafRef.current = null;
+        lastTimestampRef.current = null;
+        return;
+      }
+
       if (lastTimestampRef.current === null) {
         lastTimestampRef.current = timestamp;
       }
 
       const deltaTime =
-        Math.max(0, timestamp - lastTimestampRef.current) / 1000;
+        Math.min(0.1, Math.max(0, timestamp - lastTimestampRef.current) / 1000);
       lastTimestampRef.current = timestamp;
 
       const target =
@@ -197,16 +204,43 @@ const useAnimationLoop = (
       rafRef.current = requestAnimationFrame(animate);
     };
 
-    rafRef.current = requestAnimationFrame(animate);
+    const startLoop = () => {
+      if (rafRef.current === null && isVisibleRef.current) {
+        lastTimestampRef.current = null;
+        rafRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (container && typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isVisibleRef.current = entry ? entry.isIntersecting : true;
+          if (isVisibleRef.current) {
+            startLoop();
+          } else if (rafRef.current !== null) {
+            cancelAnimationFrame(rafRef.current);
+            rafRef.current = null;
+            lastTimestampRef.current = null;
+          }
+        },
+        { rootMargin: "120px" },
+      );
+      observer.observe(container);
+    }
+
+    startLoop();
 
     return () => {
+      observer?.disconnect();
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
       lastTimestampRef.current = null;
     };
-  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical]);
+  }, [targetVelocity, seqWidth, seqHeight, isHovered, hoverSpeed, isVertical, containerRef, trackRef]);
 };
 
 export const LogoLoop = React.memo<LogoLoopProps>(
@@ -307,6 +341,7 @@ export const LogoLoop = React.memo<LogoLoopProps>(
 
     useAnimationLoop(
       trackRef,
+      containerRef,
       targetVelocity,
       seqWidth,
       seqHeight,

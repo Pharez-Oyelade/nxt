@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Fraunces } from "next/font/google";
 import AppProviders from "@/providers/AppProviders";
 import "./globals.css";
+import "./theme.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,7 +16,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "NXT",
+  title: "NXT — Brand & Digital Product Studio",
   description: "Strategy · Identity · Engineering",
 };
 export default function RootLayout({

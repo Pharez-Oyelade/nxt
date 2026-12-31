@@ -63,8 +63,10 @@ const imageLogos = [
 
 export default function Logos() {
   return (
-    <div style={{ height: "200px", position: "relative", overflow: "hidden" }}>
-      {/* Basic horizontal loop */}
+    <section
+      aria-label="Client and project logos"
+      className="relative overflow-hidden py-12"
+    >
       <LogoLoop
         logos={imageLogos}
         speed={100}
@@ -74,11 +76,8 @@ export default function Logos() {
         hoverSpeed={10}
         scaleOnHover
         fadeOut
-        ariaLabel="Technology partners"
+        ariaLabel="Client and project logos"
       />
-
-      {/* Vertical loop with deceleration on hover */}
-      <LogoLoop logos={imageLogos} />
-    </div>
+    </section>
   );
 }

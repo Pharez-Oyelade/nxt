@@ -1,0 +1,35 @@
+/* Semantic accent & surface theme overrides (imported after globals.css) */
+
+:root {
+  --secondary: #eae6de;
+  --accent: #14634a;
+  --accent-foreground: #ffffff;
+  --muted: #f4f1ea;
+  --muted-foreground: #5f5b54;
+  --border: #dfd9cd;
+  --ring: #14634a;
+  --sidebar-background: #f4f1ea;
+  --sidebar-primary: #14634a;
+  --sidebar-accent: #eae6de;
+  --sidebar-border: #dfd9cd;
+  --sidebar-ring: #14634a;
+}
+
+.dark {
+  --secondary: #1e1d1b;
+  --accent: #1e8262;
+  --accent-foreground: #ffffff;
+  --muted: #161618;
+  --muted-foreground: #a39e93;
+  --border: #272522;
+  --ring: #1e8262;
+  --sidebar-background: #141416;
+  --sidebar-primary: #1e8262;
+  --sidebar-accent: #1e1d1b;
+  --sidebar-border: #272522;
+  --sidebar-ring: #1e8262;
+}
+
+body {
+  font-family: var(--font-sans);
+}

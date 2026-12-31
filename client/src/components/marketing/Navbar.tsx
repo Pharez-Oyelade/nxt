@@ -13,7 +13,13 @@ const Navbar = () => {
   const pathname = usePathname();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { data: selectedWorks } = useGetCaseStudies(true, 4, "published");
+  const [hasOpenedWork, setHasOpenedWork] = useState(false);
+  const { data: selectedWorks } = useGetCaseStudies(
+    true,
+    4,
+    "published",
+    hasOpenedWork,
+  );
 
   // Close dropdown on mouse leave
   const handleMouseLeave = () => setActiveDropdown(null);
@@ -57,7 +63,10 @@ const Navbar = () => {
             </div>
             <div
               className="relative"
-              onMouseEnter={() => setActiveDropdown("work")}
+              onMouseEnter={() => {
+                setHasOpenedWork(true);
+                setActiveDropdown("work");
+              }}
             >
               <Link
                 href="/work"
@@ -147,6 +156,7 @@ const Navbar = () => {
                         src="/images/services/strategy_bg_1786802101253.jpg"
                         alt="All Services"
                         fill
+                        sizes="256px"
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
@@ -221,8 +231,10 @@ const Navbar = () => {
 
           {/* Mobile Menu Toggle */}
           <button
+            type="button"
+            aria-label="Open navigation menu"
             onClick={() => setIsMobileMenuOpen(true)}
-            className="md:hidden p-2 rounded-full bg-secondary/80 backdrop-blur-md border border-border/50 text-foreground ml-2"
+            className="md:hidden p-2.5 rounded-full bg-secondary/80 backdrop-blur-md border border-border/50 text-foreground ml-2 cursor-pointer"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -248,8 +260,10 @@ const Navbar = () => {
         <div className="flex items-center justify-between mb-8 mt-2">
           <span className="text-xl font-fraunces font-bold">Menu</span>
           <button
+            type="button"
+            aria-label="Close navigation menu"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="p-2 rounded-full bg-secondary text-foreground hover:bg-secondary/80 transition-colors"
+            className="p-2.5 rounded-full bg-secondary text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

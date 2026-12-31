@@ -9,10 +9,16 @@ import {
 import { notify } from "@/lib/toast";
 import { useRouter } from "next/navigation";
 
-export const useGetCaseStudies = (selected?: boolean, limit?: number, status?: string) => {
+export const useGetCaseStudies = (
+  selected?: boolean,
+  limit?: number,
+  status?: string,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: ["caseStudies", { selected, limit, status }],
     queryFn: () => getCaseStudies(selected, limit, status),
+    enabled,
   });
 };
 

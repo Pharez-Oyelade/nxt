@@ -6,29 +6,29 @@
   --foreground: #0b0b0c;
   --primary: #0b0b0c;
   --primary-foreground: #ffffff;
-  --secondary: #e3dfd7;
+  --secondary: #eae6de;
   --secondary-foreground: #0b0b0c;
-  --accent: #ff4e2d;
+  --accent: #14634a;
   --accent-foreground: #ffffff;
-  --muted: #f3efe7;
-  --muted-foreground: #6e6a63;
-  --border: #ddd6c9;
+  --muted: #f4f1ea;
+  --muted-foreground: #5f5b54;
+  --border: #dfd9cd;
   --card: #ffffff;
   --card-foreground: #0b0b0c;
   --popover: #ffffff;
   --popover-foreground: #0b0b0c;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --ring: #0b0b0c;
+  --ring: #14634a;
   --radius: 0.5rem;
-  --sidebar-background: #f3efe7;
+  --sidebar-background: #f4f1ea;
   --sidebar-foreground: #0b0b0c;
-  --sidebar-primary: #ff4e2d;
+  --sidebar-primary: #14634a;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e3dfd7;
+  --sidebar-accent: #eae6de;
   --sidebar-accent-foreground: #0b0b0c;
-  --sidebar-border: #ddd6c9;
-  --sidebar-ring: #0b0b0c;
+  --sidebar-border: #dfd9cd;
+  --sidebar-ring: #14634a;
 }
 
 @theme inline {
@@ -70,34 +70,34 @@
   --foreground: #f3efe7;
   --primary: #f3efe7;
   --primary-foreground: #0b0b0c;
-  --secondary: #2a2724;
+  --secondary: #1e1d1b;
   --secondary-foreground: #f3efe7;
-  --accent: #ff6b4a;
+  --accent: #1e8262;
   --accent-foreground: #ffffff;
-  --muted: #18181b;
-  --muted-foreground: #9c968a;
-  --border: #2a2724;
+  --muted: #161618;
+  --muted-foreground: #a39e93;
+  --border: #272522;
   --card: #0b0b0c;
   --card-foreground: #f3efe7;
   --popover: #0b0b0c;
   --popover-foreground: #f3efe7;
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --ring: #d4d4d8;
-  --sidebar-background: #18181b;
+  --ring: #1e8262;
+  --sidebar-background: #141416;
   --sidebar-foreground: #f3efe7;
-  --sidebar-primary: #ff6b4a;
+  --sidebar-primary: #1e8262;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #2a2724;
+  --sidebar-accent: #1e1d1b;
   --sidebar-accent-foreground: #f3efe7;
-  --sidebar-border: #2a2724;
-  --sidebar-ring: #d4d4d8;
+  --sidebar-border: #272522;
+  --sidebar-ring: #1e8262;
 }
 
 body {
   background: var(--background);
   color: var(--primary);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* ── Squiggly decoration animations ── */

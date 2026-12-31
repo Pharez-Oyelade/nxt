@@ -26,6 +26,7 @@ export default function Services() {
               <Image
                 src={service.heroImage}
                 fill
+                sizes="100vw"
                 alt={service.name}
                 priority={false}
                 loading="lazy"

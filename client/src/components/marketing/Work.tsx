@@ -23,22 +23,31 @@ export default function Work() {
     .filter((cs: any) => cs.status === "published" || !cs.status)
     .sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
 
-  useGSAP(() => {
-    gsap.fromTo(
-      containerRef.current,
-      { y: 10 },
-      {
-        y: -200,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top bottom",
-          end: "top top",
-          scrub: 0.1,
+  useGSAP(
+    () => {
+      if (
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
+        return;
+      }
+      gsap.fromTo(
+        containerRef.current,
+        { y: 10 },
+        {
+          y: -200,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top bottom",
+            end: "top top",
+            scrub: 0.1,
+          },
         },
-      },
-    );
-  });
+      );
+    },
+    { scope: containerRef },
+  );
 
   return (
     <section
@@ -83,7 +92,7 @@ export default function Work() {
                         src={imageUrl}
                         alt={study.title}
                         fill
-                        sizes="1000px"
+                        sizes="(max-width: 768px) 100vw, 50vw"
                         className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                       />
                     ) : (
