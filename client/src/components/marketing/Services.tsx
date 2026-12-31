@@ -1,64 +1,184 @@
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+"use client";
 
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import { servicesData } from "@/data/services";
+import ServiceVisualStage from "./ServiceVisualStage";
 
 export default function Services() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeService = servicesData[activeIndex];
+
   return (
-    <section id="services" className=" w-full py-20">
-      <div className="px-8 md:px-30 pb-20">
-        <h3 className="text-2xl md:text-4xl font-bold font-fraunces">
-          What NXT does
-        </h3>
-        <p className="text-lg w-full md:w-[30%] pt-5">
-          We help you take your brand to the next level. From branding to design
-          and development.
-        </p>
-      </div>
+    <section
+      id="services"
+      className="w-full py-24 md:py-32 scroll-mt-24 bg-background relative"
+    >
+      <div className="container mx-auto px-6">
+        {/* ── Section Header ── */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-12 md:pb-16 border-b border-border">
+          <div className="max-w-xl">
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-fraunces font-semibold tracking-[-0.03em] leading-[1.06] text-foreground">
+              What NXT does
+            </h2>
+            <p className="mt-4 text-base md:text-lg text-muted-foreground leading-relaxed max-w-[44ch]">
+              Four integrated disciplines — from defining what you should build
+              to shipping fast, resilient software.
+            </p>
+          </div>
 
-      <hr />
+          <Link
+            href="/services"
+            className="group inline-flex items-center gap-2 text-sm md:text-base font-medium text-foreground hover:text-accent transition-colors w-max py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
+          >
+            <span>All services</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
 
-      <div className="flex flex-col">
-        {servicesData.map((service, index) => (
-          <div key={index}>
-            <div className="h-[200px] md:h-[300px] w-full relative overflow-hidden group px-8 md:px-30">
-              <Image
-                src={service.heroImage}
-                fill
-                sizes="100vw"
-                alt={service.name}
-                priority={false}
-                loading="lazy"
-                className="object-cover"
-              />
-              <Link href={`/services/${service.slug}`}>
-                <div className="bg-black/50 absolute h-full w-full top-0 inset-0 z-0" />
-                <div className="hidden md:block bg-background absolute h-full w-full top-0 inset-0 z-10 md:group-hover:-translate-y-full transition-transform duration-500 ease-in-out will-change-transform transform-translate-y-0" />
-                <div className="flex flex-col md:flex-row justify-between md:px-10 items-center z-50 relative h-full py-8 md:py-6">
-                  <div className="font-semibold w-full md:w-[35%] text-white sm:text-primary text-md md:text-xl group-hover:text-white transition-colors duration-800">
-                    {service.subtitle}
-                  </div>
+        {/* ── Interactive Split Editorial Stage ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 pt-4 lg:pt-8 items-start">
+          {/* Left Column: Expandable Service Index */}
+          <div className="lg:col-span-7 flex flex-col divide-y divide-border">
+            {servicesData.map((service, index) => {
+              const isActive = index === activeIndex;
+              const panelId = `service-panel-${service.slug}`;
 
-                  <div className="flex items-center text-6xl md:text-8xl relative text-white sm:text-primary group-hover:text-white transition-colors duration-800 text-center md:text-left">
-                    <div className="w-full">
-                      {service.name}
-                      <div className="absolute w-[90%] bottom-1 h-1 bg-white md:group-hover:translate-x-0 transition-transform duration-500 md:duration-700 ease-in-out opacity-0 md:group-hover:opacity-100 will-change-transform" />
-                    </div>
-                    <div className="w-full md:w-[25%] text-2xl md:text-3xl lg:text-5xl flex justify-center md:justify-end">
-                      <ArrowUpRight
-                        width={40}
-                        height={40}
-                        className="md:w-[60px] md:h-[60px] lg:w-[80px] lg:h-[80px] md:group-hover:translate-x-3 transition-all duration-500 md:duration-700 ease-in-out md:opacity-0 md:group-hover:opacity-100 will-change-transform"
-                      />
+              return (
+                <div
+                  key={service.slug}
+                  onMouseEnter={() => setActiveIndex(index)}
+                  className="relative py-6 md:py-7 transition-colors"
+                >
+                  {/* Subtle left emerald indicator on active discipline */}
+                  <div
+                    aria-hidden="true"
+                    className={`hidden lg:block absolute left-0 top-6 bottom-6 w-[2px] rounded-full bg-accent transition-opacity duration-300 ${
+                      isActive ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+
+                  <div className="lg:pl-6">
+                    <button
+                      type="button"
+                      aria-expanded={isActive}
+                      aria-controls={panelId}
+                      onClick={() => setActiveIndex(index)}
+                      onFocus={() => setActiveIndex(index)}
+                      className="w-full flex items-center justify-between gap-4 text-left py-1 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+                    >
+                      <h3
+                        className={`text-3xl sm:text-4xl lg:text-[2.75rem] font-fraunces font-medium tracking-[-0.02em] leading-tight transition-colors duration-200 ${
+                          isActive
+                            ? "text-foreground"
+                            : "text-foreground/55 group-hover:text-foreground"
+                        }`}
+                      >
+                        {service.name}
+                      </h3>
+
+                      <span
+                        aria-hidden="true"
+                        className={`inline-flex items-center justify-center w-11 h-11 rounded-full border transition-all duration-200 shrink-0 ${
+                          isActive
+                            ? "border-accent bg-accent text-accent-foreground"
+                            : "border-border text-muted-foreground group-hover:border-foreground/40 group-hover:text-foreground"
+                        }`}
+                      >
+                        {isActive ? (
+                          <Minus className="w-4 h-4" />
+                        ) : (
+                          <Plus className="w-4 h-4" />
+                        )}
+                      </span>
+                    </button>
+
+                    {/* Expandable Details */}
+                    <div
+                      id={panelId}
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                        isActive
+                          ? "grid-rows-[1fr] opacity-100"
+                          : "grid-rows-[0fr] opacity-0"
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="pt-5 pb-2 space-y-6">
+                          {/* Compact inline discipline artifact on Mobile & Tablet (< lg) */}
+                          <div className="lg:hidden">
+                            <ServiceVisualStage service={service} compact />
+                          </div>
+
+                          <div className="space-y-2.5 max-w-[58ch]">
+                            <p className="text-base sm:text-lg font-medium text-foreground leading-snug">
+                              {service.subtitle}
+                            </p>
+                            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                              {service.description}
+                            </p>
+                          </div>
+
+                          {/* Concrete Capabilities Grid */}
+                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                            {service.capabilities.map((capability) => (
+                              <li
+                                key={capability}
+                                className="flex items-center gap-2.5 text-sm text-foreground/85"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                                />
+                                <span>{capability}</span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {/* Process summary on Mobile & Tablet */}
+                          <div className="lg:hidden pt-1 text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
+                            {service.process.map((step, stepIdx) => (
+                              <span
+                                key={step.title}
+                                className="inline-flex items-center gap-2"
+                              >
+                                <span>{step.title}</span>
+                                {stepIdx < service.process.length - 1 && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="opacity-50"
+                                  >
+                                    /
+                                  </span>
+                                )}
+                              </span>
+                            ))}
+                          </div>
+
+                          <div className="pt-1">
+                            <Link
+                              href={`/services/${service.slug}`}
+                              tabIndex={isActive ? 0 : -1}
+                              className="group/link inline-flex items-center gap-2 text-sm sm:text-base font-medium text-accent hover:text-accent/80 transition-colors py-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
+                            >
+                              <span>Explore {service.name}</span>
+                              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                            </Link>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </Link>
-            </div>
-            <hr />
+              );
+            })}
           </div>
-        ))}
+
+          {/* Right Column: Sticky Interactive Discipline Stage (lg+) */}
+          <div className="hidden lg:block lg:col-span-5 lg:sticky lg:top-28">
+            <ServiceVisualStage service={activeService} />
+          </div>
+        </div>
       </div>
     </section>
   );

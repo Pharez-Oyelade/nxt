@@ -7,8 +7,6 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Navbar from "@/components/marketing/Navbar";
-import Footer from "@/components/marketing/Footer";
 import { servicesData } from "@/data/services";
 
 if (typeof window !== "undefined") {
@@ -85,28 +83,22 @@ export default function ServicePage() {
 
   if (!service) {
     return (
-      <>
-        <Navbar />
-        <main className="min-h-screen flex flex-col items-center justify-center gap-6">
-          <h1 className="text-4xl font-fraunces font-bold">
-            Service Not Found
-          </h1>
-          <Link
-            href="/services"
-            className="text-primary hover:underline flex items-center gap-2"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to Services
-          </Link>
-        </main>
-        <Footer />
-      </>
+      <div className="min-h-screen flex flex-col items-center justify-center gap-6">
+        <h1 className="text-4xl font-fraunces font-bold">
+          Service Not Found
+        </h1>
+        <Link
+          href="/services"
+          className="text-primary hover:underline flex items-center gap-2"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Services
+        </Link>
+      </div>
     );
   }
 
   return (
-    <>
-      <Navbar />
-      <main className="min-h-screen bg-background overflow-hidden relative">
+    <div className="min-h-screen bg-background overflow-hidden relative">
         {/* Background Glow */}
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 rounded-full blur-[150px] pointer-events-none" />
 
@@ -145,6 +137,7 @@ export default function ServicePage() {
               src={service.heroImage}
               alt={service.name}
               fill
+              sizes="100vw"
               className="object-cover"
               priority
             />
@@ -238,7 +231,6 @@ export default function ServicePage() {
             <ArrowUpRight className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
           </Link>
         </section>
-      </main>
-    </>
+      </div>
   );
 }

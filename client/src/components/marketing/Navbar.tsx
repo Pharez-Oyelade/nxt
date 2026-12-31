@@ -153,7 +153,7 @@ const Navbar = () => {
                       className="mt-6 w-full aspect-video relative rounded-xl overflow-hidden group block"
                     >
                       <Image
-                        src="/images/services/strategy_bg_1786802101253.jpg"
+                        src="/images/services/strategy-editorial.jpg"
                         alt="All Services"
                         fill
                         sizes="256px"

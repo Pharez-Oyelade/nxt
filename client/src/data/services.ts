@@ -20,7 +20,7 @@ export const servicesData: ServiceData[] = [
     subtitle: "We figure out what you're building and why it should exist.",
     description:
       "A great product is built on a foundation of clear, actionable strategy. We partner with ambitious founders and teams to navigate ambiguity, define product positioning, and map out scalable roadmaps that align user needs with business goals.",
-    heroImage: "/images/services/strategy_bg_1786802101253.jpg",
+    heroImage: "/images/services/strategy-editorial.jpg",
     capabilities: [
       "Product Positioning",
       "Market Research",
@@ -53,7 +53,7 @@ export const servicesData: ServiceData[] = [
     subtitle: "We give you a clear identity that sets your brand apart.",
     description:
       "Your brand is more than a logo; it's how people feel when they interact with your product. We build memorable visual identities, design systems, and compelling brand voices that resonate with your audience and communicate unglamorous confidence.",
-    heroImage: "/images/services/identity_bg_1786802112521.jpg",
+    heroImage: "/images/services/identity-editorial.jpg",
     capabilities: [
       "Brand Strategy",
       "Visual Identity",
@@ -87,7 +87,7 @@ export const servicesData: ServiceData[] = [
       "We turn ideas into clear, useful experiences that look as good as they work.",
     description:
       "We design digital products that prioritize user experience without sacrificing premium aesthetics. By focusing on intuitive navigation, seamless micro-interactions, and pixel-perfect layouts, we create interfaces that feel effortless and engaging.",
-    heroImage: "/images/services/design_bg_1786802123606.jpg",
+    heroImage: "/images/services/design-editorial.jpg",
     capabilities: [
       "UI/UX Design",
       "Wireframing & Prototyping",
@@ -120,7 +120,7 @@ export const servicesData: ServiceData[] = [
     subtitle: "We build the products that bring everything to life.",
     description:
       "Our engineering team turns high-fidelity designs into robust, scalable, and performant digital products. We specialize in modern tech stacks, ensuring that your web or mobile application is secure, incredibly fast, and built to grow with your business.",
-    heroImage: "/images/services/engineering_bg_1786802134054.jpg",
+    heroImage: "/images/services/engineering-editorial.jpg",
     capabilities: [
       "Frontend Development",
       "Backend Architecture",

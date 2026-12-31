@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function ServicesPage() {
   return (
-    <main className="min-h-screen pt-32 pb-24 bg-background">
+    <div className="min-h-screen pt-32 pb-24 bg-background">
       {/* Hero Section */}
       <section className="container mx-auto px-6 mb-32 md:mb-40">
         <div className="max-w-4xl">
@@ -47,6 +47,7 @@ export default function ServicesPage() {
                     src={service.heroImage}
                     alt={service.name}
                     fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
@@ -161,6 +162,6 @@ export default function ServicesPage() {
           </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
