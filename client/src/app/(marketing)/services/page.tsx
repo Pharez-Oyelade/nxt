@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 
 const METHODOLOGY_STEPS = [
   {
-    number: "01",
+    number: "1",
     title: "Discovery",
     description:
       "Uncovering the truth about your audience, market, and business goals to set a solid foundation.",
   },
   {
-    number: "02",
+    number: "2",
     title: "Strategy & Craft",
     description:
       "Mapping the positioning, visual language, and interface architecture needed to stand apart.",
   },
   {
-    number: "03",
+    number: "3",
     title: "Execution",
     description:
       "Shipping fast, accessible design and full-stack engineering built to scale cleanly.",
@@ -132,15 +132,17 @@ export default function ServicesPage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12">
             {METHODOLOGY_STEPS.map((step) => (
               <div
                 key={step.number}
-                className="pt-6 border-t border-border flex flex-col gap-3"
+                className="flex flex-col items-start gap-4"
               >
-                <span className="text-xs font-semibold text-accent">
-                  {step.number}
-                </span>
+                <div className="w-14 h-14 rounded-full bg-background border border-border flex items-center justify-center shadow-sm mb-1">
+                  <span className="text-xl font-fraunces font-semibold text-accent">
+                    {step.number}
+                  </span>
+                </div>
                 <h3 className="text-2xl font-fraunces font-semibold text-foreground">
                   {step.title}
                 </h3>
@@ -157,7 +159,7 @@ export default function ServicesPage() {
       <section className="container mx-auto px-6 mt-20 md:mt-24">
         <div
           style={{ backgroundColor: "#101412" }}
-          className="rounded-3xl border border-border/70 p-8 sm:p-12 lg:p-16 text-[#f3efe7] flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+          className="rounded-3xl border border-border/70 p-6 sm:p-12 lg:p-16 text-[#f3efe7] flex flex-col lg:flex-row lg:items-end justify-between gap-8"
         >
           <div className="max-w-xl space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#4eb894]">
@@ -175,10 +177,10 @@ export default function ServicesPage() {
 
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-base transition-all active:scale-[0.98] shrink-0 w-max"
+            className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-sm sm:text-base text-center transition-all active:scale-[0.98] shrink-0"
           >
             <span>Let&apos;s talk about your project</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </section>

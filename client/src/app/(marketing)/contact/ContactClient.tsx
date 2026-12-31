@@ -79,16 +79,16 @@ export default function ContactClient() {
             <div className="pt-8 border-t border-border w-full max-w-xs lg:max-w-none space-y-5 text-left">
               <a
                 href="mailto:pharezoyelade@gmail.com"
-                className="group flex items-center gap-4 text-foreground hover:text-accent transition-colors w-max"
+                className="group inline-flex items-center gap-4 text-foreground hover:text-accent transition-colors max-w-full"
               >
                 <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-muted border border-border group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors shrink-0">
                   <Mail className="w-4 h-4" />
                 </span>
-                <div>
+                <div className="min-w-0">
                   <span className="block text-xs text-muted-foreground">
                     Email us directly
                   </span>
-                  <span className="text-base font-medium">
+                  <span className="text-sm sm:text-base font-medium break-all">
                     pharezoyelade@gmail.com
                   </span>
                 </div>

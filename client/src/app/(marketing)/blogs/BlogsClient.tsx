@@ -219,7 +219,7 @@ export default function BlogsClient() {
       <section className="container mx-auto px-6 mt-28 md:mt-36">
         <div
           style={{ backgroundColor: "#101412" }}
-          className="rounded-3xl border border-border/70 p-8 sm:p-12 lg:p-16 text-[#f3efe7] flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+          className="rounded-3xl border border-border/70 p-6 sm:p-12 lg:p-16 text-[#f3efe7] flex flex-col lg:flex-row lg:items-end justify-between gap-8"
         >
           <div className="max-w-xl space-y-3">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#4eb894]">
@@ -237,10 +237,10 @@ export default function BlogsClient() {
 
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-base transition-all active:scale-[0.98] shrink-0 w-max"
+            className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-sm sm:text-base text-center transition-all active:scale-[0.98] shrink-0"
           >
             <span>Get in touch</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </section>
