@@ -14,6 +14,7 @@ import StaggeredMenu, {
 } from "../StaggeredMenu";
 
 const MOBILE_NAV_ITEMS: StaggeredMenuItem[] = [
+  { label: "Home", link: "/", ariaLabel: "Go to NXT Home" },
   {
     label: "Services",
     link: "/services",
@@ -83,14 +84,26 @@ const Navbar = () => {
           onMouseLeave={handleMouseLeave}
         >
           {/* Main Glassy Nav Pill */}
-          <nav className="nav-glass flex items-center gap-1.5 p-1.5 rounded-full border relative z-20">
+          <nav className="nav-glass flex items-center gap-1 lg:gap-1.5 p-1.5 rounded-full border relative z-20">
+            <div onMouseEnter={handleMouseLeave}>
+              <Link
+                href="/"
+                className={`text-sm font-medium px-3.5 lg:px-4 py-2 rounded-full transition-all duration-200 ${
+                  pathname === "/"
+                    ? "text-foreground bg-foreground/10 dark:bg-white/15"
+                    : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
+                }`}
+              >
+                Home
+              </Link>
+            </div>
             <div
               className="relative"
               onMouseEnter={() => setActiveDropdown("services")}
             >
               <Link
                 href="/services"
-                className={`text-sm font-medium px-4 py-2 rounded-full flex items-center gap-1.5 transition-all duration-200 ${
+                className={`text-sm font-medium px-3.5 lg:px-4 py-2 rounded-full flex items-center gap-1.5 transition-all duration-200 ${
                   pathname.startsWith("/services")
                     ? "text-foreground bg-foreground/10 dark:bg-white/15"
                     : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
@@ -111,7 +124,7 @@ const Navbar = () => {
             >
               <Link
                 href="/work"
-                className={`text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 ${
+                className={`text-sm font-medium px-3.5 lg:px-4 py-2 rounded-full transition-all duration-200 ${
                   pathname.startsWith("/work") ||
                   pathname.startsWith("/case-studies")
                     ? "text-foreground bg-foreground/10 dark:bg-white/15"
@@ -124,7 +137,7 @@ const Navbar = () => {
             <div onMouseEnter={handleMouseLeave}>
               <Link
                 href="/about"
-                className={`text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 ${
+                className={`text-sm font-medium px-3.5 lg:px-4 py-2 rounded-full transition-all duration-200 ${
                   pathname === "/about"
                     ? "text-foreground bg-foreground/10 dark:bg-white/15"
                     : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
@@ -136,7 +149,7 @@ const Navbar = () => {
             <div onMouseEnter={handleMouseLeave}>
               <Link
                 href="/contact"
-                className={`text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 ${
+                className={`text-sm font-medium px-3.5 lg:px-4 py-2 rounded-full transition-all duration-200 ${
                   pathname === "/contact"
                     ? "text-foreground bg-foreground/10 dark:bg-white/15"
                     : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"

@@ -430,13 +430,13 @@ export default function StaggeredMenu({
           ref={panelRef}
           aria-hidden={!open}
           aria-label="Mobile navigation"
-          className={`fixed top-0 bottom-0 ${anchorClass} z-[110] w-full sm:w-[420px] bg-background ${borderClass} border-border shadow-2xl flex flex-col justify-between px-7 pt-24 pb-8 overflow-y-auto will-change-transform ${
+          className={`fixed top-0 bottom-0 ${anchorClass} z-[110] w-full sm:w-[420px] bg-background ${borderClass} border-border shadow-2xl flex flex-col justify-between px-7 pt-20 pb-7 overflow-y-auto will-change-transform ${
             open ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
         {/* Primary Navigation Links */}
-        <nav className="flex flex-col gap-3">
-          <ul className="flex flex-col gap-2">
+        <nav className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1.5">
             {items.map((item, idx) => {
               const isActive =
                 item.link === "/"
@@ -450,13 +450,13 @@ export default function StaggeredMenu({
                     aria-label={item.ariaLabel || item.label}
                     tabIndex={open ? 0 : -1}
                     onClick={closeMenu}
-                    className={`group inline-flex items-baseline gap-3 py-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md ${
+                    className={`group inline-flex items-baseline gap-3 py-1 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md ${
                       isActive
                         ? "text-accent"
                         : "text-foreground hover:text-accent"
                     }`}
                   >
-                    <span className="sm-panel-itemLabel inline-flex items-baseline gap-2.5 text-4xl sm:text-[2.75rem] font-fraunces font-semibold tracking-[-0.03em] leading-[1.12] will-change-transform">
+                    <span className="sm-panel-itemLabel inline-flex items-baseline gap-2.5 text-[2.15rem] sm:text-[2.6rem] font-fraunces font-semibold tracking-[-0.03em] leading-[1.12] will-change-transform">
                       <span>{item.label}</span>
                       {displayItemNumbering && (
                         <sup className="text-xs font-sans font-medium text-accent/80 -top-4">
@@ -477,7 +477,7 @@ export default function StaggeredMenu({
         </nav>
 
         {/* Bottom Socials, Theme Toggle & CTA */}
-        <div className="mt-10 pt-6 border-t border-border flex flex-col gap-6">
+        <div className="mt-6 pt-5 border-t border-border flex flex-col gap-5">
           {displaySocials && socialItems.length > 0 && (
             <div className="space-y-3">
               <p className="sm-socials-title text-xs font-medium text-muted-foreground">
