@@ -1,76 +1,57 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
-import { useGetCaseStudies } from "@/hooks/useCaseStudies";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { useGetCaseStudies } from "@/hooks/useCaseStudies";
 
 export default function Work() {
-  const containerRef = useRef<HTMLElement>(null);
   const { data: caseStudies = [], isLoading } = useGetCaseStudies();
 
-  // Filter for published case studies
-  const publishedCaseStudies = caseStudies
-    .filter((cs: any) => cs.status === "published" || !cs.status)
-    .sort((a: any, b: any) => (a.order || 0) - (b.order || 0));
-
-  useGSAP(
-    () => {
-      if (
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        return;
-      }
-      gsap.fromTo(
-        containerRef.current,
-        { y: 10 },
-        {
-          y: -200,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top bottom",
-            end: "top top",
-            scrub: 0.1,
-          },
-        },
-      );
-    },
-    { scope: containerRef },
-  );
+  const publishedCaseStudies = Array.isArray(caseStudies)
+    ? caseStudies
+        .filter((cs: any) => cs.status === "published" || !cs.status)
+        .sort((a: any, b: any) => (a.order || 0) - (b.order || 0))
+    : [];
 
   return (
     <section
-      ref={containerRef}
       id="work"
-      className="bg-sidebar pt-32 md:pt-40 pb-16 md:pb-20 -mb-[200px] rounded-t-3xl relative z-10"
+      className="w-full bg-sidebar border-y border-border/60 py-24 md:py-32 relative z-10"
     >
-      <div className="max-w-7xl mx-auto px-4 md:px-10">
-        <h2 className="text-5xl md:text-7xl font-fraunces font-semibold mb-16 md:mb-20 tracking-tight">
-          Selected Work
-        </h2>
+      <div className="container mx-auto px-6">
+        {/* ── Section Header ── */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-20">
+          <div className="max-w-xl">
+            {/* <div className="flex items-center gap-2.5 text-sm md:text-base font-semibold text-foreground mb-4">
+              <span className="w-2 h-2 rounded-full bg-accent inline-block" />
+              <span>Selected Work</span>
+            </div> */}
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-fraunces font-semibold tracking-[-0.03em] leading-[1.06] text-foreground">
+              Products shipped.
+            </h2>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16">
+          <Link
+            href="/work"
+            className="group inline-flex items-center gap-2 text-sm md:text-base font-medium text-foreground hover:text-accent transition-colors w-max py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
+          >
+            <span>View all work</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+
+        {/* ── Staggered 2-Column Editorial Grid ── */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
           {isLoading ? (
-            // Skeleton loaders
             [...Array(4)].map((_, idx) => (
               <div
                 key={idx}
-                className={`flex flex-col gap-6 animate-pulse ${idx % 2 !== 0 ? "md:mt-24" : ""}`}
+                className={`flex flex-col gap-5 animate-pulse ${idx % 2 !== 0 ? "md:mt-16" : ""}`}
               >
-                <div className="bg-background/50 rounded-3xl h-[400px] md:h-[500px] w-full border border-border/50" />
-                <div className="w-2/3 h-8 bg-background/50 rounded-lg" />
-                <div className="w-full h-24 bg-background/50 rounded-lg" />
+                <div className="bg-background/70 rounded-3xl aspect-[16/10] w-full border border-border/60" />
+                <div className="w-2/3 h-7 bg-background/70 rounded-lg" />
+                <div className="w-full h-12 bg-background/70 rounded-lg" />
               </div>
             ))
           ) : publishedCaseStudies.length > 0 ? (
@@ -84,37 +65,46 @@ export default function Work() {
                 <Link
                   href={`/case-studies/${study.slug || study._id}`}
                   key={study._id}
-                  className={`group flex flex-col gap-6 ${idx % 2 !== 0 ? "md:mt-24" : ""}`}
+                  className={`group flex flex-col gap-5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-3xl ${
+                    idx % 2 !== 0 ? "md:mt-16" : ""
+                  }`}
                 >
-                  <div className="relative w-full aspect-[16/9] rounded-3xl overflow-hidden border border-border/20 bg-background/50">
+                  <div className="relative w-full aspect-[16/10] rounded-3xl overflow-hidden border border-border/70 bg-background/60 shadow-[0_18px_42px_-18px_rgba(11,11,12,0.16)] dark:shadow-[0_24px_54px_-18px_rgba(0,0,0,0.65)]">
                     {imageUrl ? (
                       <Image
                         src={imageUrl}
                         alt={study.title}
                         fill
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                        quality={82}
+                        className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-muted-foreground group-hover:scale-105 transition-transform duration-700 ease-out">
-                        NXT
+                      <div className="w-full h-full flex items-center justify-center text-muted-foreground font-fraunces text-2xl">
+                        NXT.
                       </div>
                     )}
 
-                    {/* Hover overlay with button */}
-                    <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center">
-                      <div className="bg-white text-black rounded-full p-4 transform translate-y-8 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 delay-100">
-                        <ArrowUpRight className="w-6 h-6" />
+                    {/* Centered glassy arrow affordance on hover */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-colors duration-300 flex items-center justify-center"
+                    >
+                      <div className="nav-glass w-14 h-14 rounded-full border flex items-center justify-center text-foreground translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 ease-out">
+                        <ArrowUpRight className="w-5 h-5" />
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-3 pr-8">
-                    <h3 className="text-3xl font-medium font-fraunces group-hover:text-primary transition-colors">
-                      {study.title}
-                    </h3>
+                  <div className="flex flex-col gap-2 px-1">
+                    <div className="flex items-start justify-between gap-4">
+                      <h3 className="text-2xl lg:text-3xl font-fraunces font-medium tracking-[-0.02em] text-foreground group-hover:text-accent transition-colors leading-snug">
+                        {study.title}
+                      </h3>
+                      <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-1.5 md:hidden" />
+                    </div>
                     {study.description && (
-                      <p className="text-muted-foreground text-lg leading-relaxed line-clamp-3">
+                      <p className="text-muted-foreground text-base leading-relaxed line-clamp-2 max-w-[52ch]">
                         {study.description}
                       </p>
                     )}
@@ -123,7 +113,7 @@ export default function Work() {
               );
             })
           ) : (
-            <div className="col-span-full py-20 text-center text-muted-foreground border border-dashed border-border rounded-3xl">
+            <div className="col-span-full py-16 text-center text-muted-foreground border border-dashed border-border rounded-3xl bg-background/50">
               No selected works available at the moment.
             </div>
           )}

@@ -1,28 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail } from "lucide-react";
 import { useCreateLead } from "@/hooks/useLeads";
+
+const SCOPE_OPTIONS = ["Strategy", "Identity", "Design", "Engineering"];
 
 export default function ContactForm() {
   const { mutateAsync, isPending } = useCreateLead();
   const [isSuccess, setIsSuccess] = useState(false);
+  const [selectedScopes, setSelectedScopes] = useState<string[]>([]);
+
+  const toggleScope = (scope: string) => {
+    setSelectedScopes((prev) =>
+      prev.includes(scope) ? prev.filter((s) => s !== scope) : [...prev, scope],
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    
+
     const formData = new FormData(e.currentTarget);
+    const rawMessage = (formData.get("project") as string) || "";
+    const messageWithScope =
+      selectedScopes.length > 0
+        ? `[Interested in: ${selectedScopes.join(", ")}]\n\n${rawMessage}`
+        : rawMessage;
+
     const data = {
       name: formData.get("name") as string,
       email: formData.get("email") as string,
       company: formData.get("company") as string,
-      message: formData.get("project") as string,
+      message: messageWithScope,
     };
 
     try {
       await mutateAsync(data);
       setIsSuccess(true);
-    } catch (error) {
+    } catch {
       // Error toast is handled in the hook
     }
   };
@@ -30,112 +45,190 @@ export default function ContactForm() {
   return (
     <section
       id="contact"
-      className="w-full py-24 md:py-32 px-4 flex justify-center bg-sidebar relative overflow-hidden"
+      className="w-full py-24 md:py-32 px-4 flex justify-center bg-sidebar border-t border-border/60 relative overflow-hidden"
     >
-      {/* Decorative background element */}
-      {/* <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-3xl h-full max-h-[600px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" /> */}
+      <div className="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+        {/* ── Left Column: Centered Editorial Prompt & Direct Contact ── */}
+        <div className="lg:col-span-5 flex flex-col justify-center items-center lg:items-start text-center lg:text-left gap-8">
+          <div className="flex flex-col items-center lg:items-start">
+            {/* <div className="flex items-center gap-2.5 text-sm md:text-base font-semibold text-foreground mb-4">
+              <span className="w-2 h-2 rounded-full bg-accent inline-block" />
+              <span>Start a Project</span>
+            </div> */}
 
-      <div className="max-w-6xl w-full grid grid-cols-1 md:grid-cols-2 gap-16 relative z-10">
-        {/* Left: Copy */}
-        <div className="flex flex-col justify-center text-center md:text-left">
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-fraunces font-medium leading-tight mb-6">
-            Ready to build <br /> the next thing?
-          </h2>
-          <p className="text-xl text-muted-foreground mb-8 max-w-md mx-auto md:mx-0">
-            Drop us a line. We'll get back to you within 24 hours to discuss how
-            we can help you scale.
-          </p>
+            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-fraunces font-semibold tracking-[-0.03em] leading-[1.06] text-foreground mb-5">
+              Ready to build <br className="hidden sm:block" /> the next thing?
+            </h2>
 
-          {/* <div className="hidden md:flex items-center gap-4 text-sm text-muted-foreground">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            Taking on new projects for Q4
-          </div> */}
+            <p className="text-base md:text-lg text-muted-foreground leading-relaxed max-w-[38ch]">
+              Tell us what you&apos;re working on. We respond within 24 hours to
+              talk through scope, timeline, and fit.
+            </p>
+          </div>
+
+          <div className="pt-6 border-t border-border w-full max-w-xs lg:max-w-none flex flex-col items-center lg:items-start gap-4">
+            <a
+              href="mailto:pharezoyelade@gmail.com"
+              className="group inline-flex items-center gap-3.5 text-foreground hover:text-accent transition-colors text-left"
+            >
+              <span className="inline-flex items-center justify-center w-11 h-11 rounded-full bg-background border border-border group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground transition-colors shrink-0">
+                <Mail className="w-4 h-4" />
+              </span>
+              <div>
+                <span className="block text-xs text-muted-foreground">
+                  Prefer email?
+                </span>
+                <span className="text-sm sm:text-base font-medium">
+                  pharezoyelade@gmail.com
+                </span>
+              </div>
+            </a>
+
+            <p className="text-xs text-muted-foreground">
+              Based in Nigeria · Working globally
+            </p>
+          </div>
         </div>
 
-        {/* Right: Form */}
-        <div className="bg-sidebar/80 backdrop-blur-xl p-8 md:p-10 rounded-3xl border border-border shadow-2xl">
+        {/* ── Right Column: Clean Studio Form Card ── */}
+        <div className="lg:col-span-7 bg-background p-7 sm:p-9 md:p-11 rounded-3xl border border-border shadow-[0_20px_50px_-24px_rgba(11,11,12,0.14)] dark:shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)]">
           {isSuccess ? (
-            <div className="h-full flex flex-col items-center justify-center text-center py-12 animate-in fade-in zoom-in duration-500">
-              <CheckCircle2 className="w-16 h-16 text-primary mb-6" />
-              <h3 className="text-2xl font-semibold mb-2">Message Received</h3>
-              <p className="text-muted-foreground">
-                We'll be in touch shortly.
+            <div className="flex flex-col items-center justify-center text-center py-14 animate-in fade-in zoom-in-95 duration-500">
+              <div className="w-16 h-16 rounded-full bg-accent/10 text-accent flex items-center justify-center mb-6">
+                <CheckCircle2 className="w-8 h-8" />
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-fraunces font-semibold text-foreground mb-2">
+                Message Received
+              </h3>
+              <p className="text-muted-foreground max-w-sm mb-8">
+                Thanks for reaching out. We&apos;ll review your brief and get
+                back to you within 24 hours.
               </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSuccess(false);
+                  setSelectedScopes([]);
+                }}
+                className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-2.5 text-sm font-medium text-foreground hover:border-accent hover:text-accent transition-colors cursor-pointer"
+              >
+                Send another message
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
-              <div className="space-y-2">
-                <label
-                  htmlFor="name"
-                  className="text-sm font-medium text-foreground/80 pl-1"
-                >
-                  Name
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  type="text"
-                  required
-                  placeholder="John Doe"
-                  className="w-full bg-background border border-border rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-muted-foreground/50"
-                />
+              {/* Optional Scope Selector */}
+              <div className="space-y-2.5">
+                <span className="block text-sm font-medium text-foreground/85">
+                  What can we help with?{" "}
+                  <span className="text-muted-foreground font-normal">
+                    (Optional)
+                  </span>
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {SCOPE_OPTIONS.map((scope) => {
+                    const active = selectedScopes.includes(scope);
+                    return (
+                      <button
+                        key={scope}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => toggleScope(scope)}
+                        className={`px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                          active
+                            ? "bg-accent border-accent text-accent-foreground"
+                            : "bg-muted/50 border-border text-foreground/80 hover:border-foreground/40 hover:text-foreground"
+                        }`}
+                      >
+                        {scope}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-name"
+                    className="text-sm font-medium text-foreground/85 pl-0.5"
+                  >
+                    Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Your name"
+                    className="w-full bg-muted/40 focus:bg-background border border-border rounded-2xl px-4 py-3.5 text-sm sm:text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all placeholder:text-muted-foreground/60"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="text-sm font-medium text-foreground/85 pl-0.5"
+                  >
+                    Email
+                  </label>
+                  <input
+                    id="contact-email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="you@company.com"
+                    className="w-full bg-muted/40 focus:bg-background border border-border rounded-2xl px-4 py-3.5 text-sm sm:text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all placeholder:text-muted-foreground/60"
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
                 <label
-                  htmlFor="email"
-                  className="text-sm font-medium text-foreground/80 pl-1"
+                  htmlFor="contact-company"
+                  className="text-sm font-medium text-foreground/85 pl-0.5"
                 >
-                  Email
+                  Company{" "}
+                  <span className="text-muted-foreground font-normal">
+                    (Optional)
+                  </span>
                 </label>
                 <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  required
-                  placeholder="john@example.com"
-                  className="w-full bg-background border border-border rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-muted-foreground/50"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="company" className="text-sm font-medium text-foreground/80 pl-1">Company <span className="text-muted-foreground/60 font-normal">(Optional)</span></label>
-                <input 
-                  id="company"
+                  id="contact-company"
                   name="company"
-                  type="text" 
-                  placeholder="Acme Inc."
-                  className="w-full bg-background border border-border rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all placeholder:text-muted-foreground/50"
+                  type="text"
+                  placeholder="Company or studio name"
+                  className="w-full bg-muted/40 focus:bg-background border border-border rounded-2xl px-4 py-3.5 text-sm sm:text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all placeholder:text-muted-foreground/60"
                 />
               </div>
 
               <div className="space-y-2">
                 <label
-                  htmlFor="project"
-                  className="text-sm font-medium text-foreground/80 pl-1"
+                  htmlFor="contact-project"
+                  className="text-sm font-medium text-foreground/85 pl-0.5"
                 >
                   Project Details
                 </label>
                 <textarea
-                  id="project"
+                  id="contact-project"
                   name="project"
                   required
                   rows={4}
-                  placeholder="Tell us about what you're building..."
-                  className="w-full bg-background border border-border rounded-xl px-4 py-3 outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none placeholder:text-muted-foreground/50"
+                  placeholder="Tell us about what you're building, goals, and rough timeline..."
+                  className="w-full bg-muted/40 focus:bg-background border border-border rounded-2xl px-4 py-3.5 text-sm sm:text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 transition-all resize-none placeholder:text-muted-foreground/60"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isPending}
-                className="group w-full bg-foreground text-background hover:bg-primary hover:text-primary-foreground font-medium rounded-xl px-6 py-4 mt-2 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="group w-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-base rounded-full px-7 py-4 mt-1 transition-all duration-200 active:scale-[0.99] flex items-center justify-center gap-2.5 disabled:opacity-65 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background shadow-sm"
               >
                 {isPending ? (
                   <span className="animate-pulse">Sending...</span>
                 ) : (
                   <>
-                    Let's Build
+                    <span>Let&apos;s Build</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
