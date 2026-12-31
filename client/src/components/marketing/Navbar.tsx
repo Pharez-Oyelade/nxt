@@ -4,15 +4,40 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
-import { ArrowRight, ChevronRight, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 import { useGetCaseStudies } from "@/hooks/useCaseStudies";
 import { servicesData } from "@/data/services";
 import { ThemeToggle } from "./ThemeToggle";
+import StaggeredMenu, {
+  type StaggeredMenuItem,
+  type StaggeredMenuSocialItem,
+} from "../StaggeredMenu";
+
+const MOBILE_NAV_ITEMS: StaggeredMenuItem[] = [
+  {
+    label: "Services",
+    link: "/services",
+    ariaLabel: "Explore NXT Services",
+    badge: servicesData.length,
+  },
+  { label: "Work", link: "/work", ariaLabel: "View NXT Work" },
+  { label: "About", link: "/about", ariaLabel: "About NXT Studio" },
+  { label: "Blog", link: "/blogs", ariaLabel: "Read NXT Blog" },
+  { label: "Contact", link: "/contact", ariaLabel: "Contact NXT Studio" },
+];
+
+const MOBILE_SOCIAL_ITEMS: StaggeredMenuSocialItem[] = [
+  { label: "X / Twitter", link: "https://x.com/Pharez_Oye" },
+  {
+    label: "LinkedIn",
+    link: "https://www.linkedin.com/in/pharez-oyelade-b90263312",
+  },
+  { label: "GitHub", link: "https://github.com/Pharez-Oyelade" },
+];
 
 const Navbar = () => {
   const pathname = usePathname();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [hasOpenedWork, setHasOpenedWork] = useState(false);
   const { data: selectedWorks } = useGetCaseStudies(
     true,
@@ -30,7 +55,7 @@ const Navbar = () => {
         {/* Logo */}
         <Link
           href="/"
-          className="text-2xl font-fraunces font-bold tracking-tight text-foreground pointer-events-auto transition-opacity hover:opacity-80"
+          className="relative z-[120] text-2xl font-fraunces font-bold tracking-tight text-foreground pointer-events-auto transition-opacity hover:opacity-80"
           onMouseEnter={handleMouseLeave}
         >
           NXT.
@@ -216,7 +241,7 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* CTA Button */}
+        {/* CTA Button & Mobile Staggered Menu */}
         <div
           className="flex items-center gap-2 pointer-events-auto"
           onMouseEnter={handleMouseLeave}
@@ -229,111 +254,26 @@ const Navbar = () => {
             <ArrowRight className="w-4 h-4" />
           </Link>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            aria-label="Open navigation menu"
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="md:hidden p-2.5 rounded-full bg-secondary/80 backdrop-blur-md border border-border/50 text-foreground ml-2 cursor-pointer"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Sidebar Overlay */}
-      <div
-        className={`fixed inset-0 z-40 bg-background/80 backdrop-blur-sm transition-opacity md:hidden ${
-          isMobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
-        }`}
-        onClick={() => setIsMobileMenuOpen(false)}
-      />
-
-      {/* Mobile Sidebar */}
-      <div
-        className={`fixed top-0 right-0 bottom-0 z-50 w-[300px] bg-background border-l border-border shadow-2xl p-6 transition-transform duration-300 ease-in-out md:hidden flex flex-col pointer-events-auto ${
-          isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex items-center justify-between mb-8 mt-2">
-          <span className="text-xl font-fraunces font-bold">Menu</span>
-          <button
-            type="button"
-            aria-label="Close navigation menu"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="p-2.5 rounded-full bg-secondary text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        <nav className="flex flex-col gap-2 flex-1 overflow-y-auto">
-          <Link
-            href="/services"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`text-lg font-medium p-3 rounded-xl transition-all flex items-center justify-between group ${
-              pathname.startsWith("/services")
-                ? "bg-accent/10 text-primary"
-                : "hover:bg-accent/5 hover:text-primary"
-            }`}
-          >
-            Services
-            <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-          </Link>
-          <Link
-            href="/work"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`text-lg font-medium p-3 rounded-xl transition-all flex items-center justify-between group ${
-              pathname.startsWith("/work") ||
-              pathname.startsWith("/case-studies")
-                ? "bg-accent/10 text-primary"
-                : "hover:bg-accent/5 hover:text-primary"
-            }`}
-          >
-            Work
-            <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-          </Link>
-          <Link
-            href="/about"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`text-lg font-medium p-3 rounded-xl transition-all flex items-center justify-between group ${
-              pathname === "/about"
-                ? "bg-accent/10 text-primary"
-                : "hover:bg-accent/5 hover:text-primary"
-            }`}
-          >
-            About
-            <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-          </Link>
-          <Link
-            href="/contact"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`text-lg font-medium p-3 rounded-xl transition-all flex items-center justify-between group ${
-              pathname === "/contact"
-                ? "bg-accent/10 text-primary"
-                : "hover:bg-accent/5 hover:text-primary"
-            }`}
-          >
-            Contact
-            <ChevronRight className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-          </Link>
-        </nav>
-
-        <div className="mt-8 flex flex-col gap-6">
-          <div className="flex items-center justify-between p-3 rounded-xl bg-secondary/30 border border-border/50">
-            <span className="text-sm font-medium">Theme Preference</span>
-            <ThemeToggle />
+          <div className="md:hidden">
+            <StaggeredMenu
+              position="right"
+              colors={["#1e8262", "#14634a"]}
+              items={MOBILE_NAV_ITEMS}
+              socialItems={MOBILE_SOCIAL_ITEMS}
+              displaySocials
+              closeOnClickAway
+              ctaLabel="Let's talk"
+              ctaHref="/contact"
+              footerSlot={
+                <div className="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-secondary/40 border border-border/60">
+                  <span className="text-sm font-medium text-foreground">
+                    Appearance
+                  </span>
+                  <ThemeToggle />
+                </div>
+              }
+            />
           </div>
-          <Link
-            href="/contact"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="flex items-center justify-center gap-2 text-sm font-medium px-5 py-3.5 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 transition-all shadow-sm"
-          >
-            Let&apos;s talk
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
       </div>
     </header>
