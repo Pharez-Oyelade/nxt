@@ -355,7 +355,7 @@ export default function StaggeredMenu({
 
   return (
     <div className={`relative ${className}`}>
-      {/* Animated Menu / Close Toggle Button */}
+      {/* Animated Glassy Menu / Close Toggle Button */}
       <button
         ref={toggleBtnRef}
         type="button"
@@ -363,10 +363,10 @@ export default function StaggeredMenu({
         aria-expanded={open}
         aria-controls="nxt-staggered-menu-panel"
         aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-        className={`relative z-[120] inline-flex items-center gap-2.5 h-11 px-4 rounded-full border backdrop-blur-md text-sm font-medium transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        className={`relative z-[120] inline-flex items-center gap-2.5 h-11 px-4 rounded-full border text-sm font-medium transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           open
-            ? "bg-foreground text-background border-foreground"
-            : "bg-secondary/90 text-foreground border-border/60 hover:bg-secondary"
+            ? "bg-foreground text-background border-foreground shadow-md"
+            : "nav-glass nav-glass-interactive text-foreground"
         }`}
       >
         <span className="relative inline-block h-[1.15em] overflow-hidden leading-[1.15]">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -39,6 +39,7 @@ const Navbar = () => {
   const pathname = usePathname();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [hasOpenedWork, setHasOpenedWork] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
   const { data: selectedWorks } = useGetCaseStudies(
     true,
     4,
@@ -46,16 +47,31 @@ const Navbar = () => {
     hasOpenedWork,
   );
 
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrolled = window.scrollY > 24;
+      setIsScrolled((prev) => (prev === scrolled ? prev : scrolled));
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   // Close dropdown on mouse leave
   const handleMouseLeave = () => setActiveDropdown(null);
 
   return (
     <header className="fixed top-6 left-0 right-0 z-99 px-6 pointer-events-none">
       <div className="container mx-auto flex items-center justify-between">
-        {/* Logo */}
+        {/* Logo Wordmark (frosted glass pill appears cleanly on scroll without shifting text) */}
         <Link
           href="/"
-          className="relative z-[120] text-2xl font-fraunces font-bold tracking-tight text-foreground pointer-events-auto transition-opacity hover:opacity-80"
+          className={`relative z-[120] -ml-3.5 px-3.5 py-1.5 rounded-full text-2xl font-fraunces font-bold tracking-tight text-foreground pointer-events-auto border transition-all duration-300 hover:opacity-85 ${
+            isScrolled
+              ? "nav-glass"
+              : "bg-transparent border-transparent shadow-none"
+          }`}
           onMouseEnter={handleMouseLeave}
         >
           NXT.
@@ -66,22 +82,22 @@ const Navbar = () => {
           className="hidden md:flex relative pointer-events-auto"
           onMouseLeave={handleMouseLeave}
         >
-          {/* Main Nav Pill */}
-          <nav className="flex items-center gap-2 p-1.5 rounded-full bg-secondary/90 backdrop-blur-md border border-border/50 shadow-sm relative z-20">
+          {/* Main Glassy Nav Pill */}
+          <nav className="nav-glass flex items-center gap-1.5 p-1.5 rounded-full border relative z-20">
             <div
               className="relative"
               onMouseEnter={() => setActiveDropdown("services")}
             >
               <Link
                 href="/services"
-                className={`text-sm font-medium px-4 py-2 rounded-full flex items-center gap-1.5 transition-all ${
+                className={`text-sm font-medium px-4 py-2 rounded-full flex items-center gap-1.5 transition-all duration-200 ${
                   pathname.startsWith("/services")
-                    ? "text-foreground bg-background/80 shadow-sm"
-                    : "text-foreground/80 hover:text-foreground hover:bg-background/80"
+                    ? "text-foreground bg-foreground/10 dark:bg-white/15"
+                    : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
                 }`}
               >
                 Services
-                <span className="bg-primary/20 text-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                <span className="bg-foreground/10 dark:bg-white/15 text-foreground text-[10px] font-semibold px-1.5 py-0.5 rounded-full">
                   {servicesData.length}
                 </span>
               </Link>
@@ -95,11 +111,11 @@ const Navbar = () => {
             >
               <Link
                 href="/work"
-                className={`text-sm font-medium px-4 py-2 rounded-full transition-all ${
+                className={`text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 ${
                   pathname.startsWith("/work") ||
                   pathname.startsWith("/case-studies")
-                    ? "text-foreground bg-background/80 shadow-sm"
-                    : "text-foreground/80 hover:text-foreground hover:bg-background/80"
+                    ? "text-foreground bg-foreground/10 dark:bg-white/15"
+                    : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
                 }`}
               >
                 Work
@@ -108,10 +124,10 @@ const Navbar = () => {
             <div onMouseEnter={handleMouseLeave}>
               <Link
                 href="/about"
-                className={`text-sm font-medium px-4 py-2 rounded-full transition-all ${
+                className={`text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 ${
                   pathname === "/about"
-                    ? "text-foreground bg-background/80 shadow-sm"
-                    : "text-foreground/80 hover:text-foreground hover:bg-background/80"
+                    ? "text-foreground bg-foreground/10 dark:bg-white/15"
+                    : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
                 }`}
               >
                 About
@@ -120,16 +136,16 @@ const Navbar = () => {
             <div onMouseEnter={handleMouseLeave}>
               <Link
                 href="/contact"
-                className={`text-sm font-medium px-4 py-2 rounded-full transition-all ${
+                className={`text-sm font-medium px-4 py-2 rounded-full transition-all duration-200 ${
                   pathname === "/contact"
-                    ? "text-foreground bg-background/80 shadow-sm"
-                    : "text-foreground/80 hover:text-foreground hover:bg-background/80"
+                    ? "text-foreground bg-foreground/10 dark:bg-white/15"
+                    : "text-foreground/80 hover:text-foreground hover:bg-foreground/10 dark:hover:bg-white/15"
                 }`}
               >
                 Contact
               </Link>
             </div>
-            <div className="w-px h-4 bg-border/50 mx-0" /> {/* Divider */}
+            <div className="w-px h-4 bg-border/80 mx-0.5" />
             <div onMouseEnter={handleMouseLeave} className="flex items-center">
               <ThemeToggle />
             </div>
@@ -248,7 +264,7 @@ const Navbar = () => {
         >
           <Link
             href="/contact"
-            className="hidden md:flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-all hover:scale-105 shadow-sm"
+            className="nav-glass nav-glass-interactive hidden md:flex items-center gap-2 text-sm font-medium px-5 py-2.5 rounded-full border text-foreground transition-all duration-200 cursor-pointer"
           >
             Let&apos;s talk
             <ArrowRight className="w-4 h-4" />

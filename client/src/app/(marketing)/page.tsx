@@ -6,6 +6,7 @@ import Work from "@/components/marketing/Work";
 import Services from "@/components/marketing/Services";
 import FounderCard from "@/components/marketing/FounderCard";
 import BlogSection from "@/components/marketing/BlogSection";
+import AccordionGallery from "@/components/marketing/AccordionGallery";
 import Testimonials from "@/components/marketing/Testimonials";
 import ContactForm from "@/components/marketing/ContactForm";
 
@@ -20,6 +21,7 @@ export default function Home() {
       <Services />
       <FounderCard />
       <BlogSection />
+      <AccordionGallery />
       <Testimonials />
       <ContactForm />
     </>
