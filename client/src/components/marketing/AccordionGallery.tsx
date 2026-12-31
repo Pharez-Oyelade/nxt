@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface StudioStandard {
   id: string;
@@ -69,6 +72,31 @@ const STUDIO_STANDARDS: StudioStandard[] = [
 
 export default function AccordionGallery() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const mobileItemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const pendingMobileScrollRef = useRef<number | null>(null);
+
+  const handleMobileSelect = (index: number) => {
+    if (index === activeIndex) return;
+    pendingMobileScrollRef.current = index;
+    setActiveIndex(index);
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    const idx = pendingMobileScrollRef.current;
+    if (idx === null) return;
+    pendingMobileScrollRef.current = null;
+
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const el = mobileItemRefs.current[idx];
+    if (!el) return;
+
+    const navbarClearance = 104;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < navbarClearance || rect.top > window.innerHeight * 0.45) {
+      const targetY = Math.max(0, window.scrollY + rect.top - navbarClearance);
+      window.scrollTo({ top: targetY, behavior: "auto" });
+    }
+  }, [activeIndex]);
 
   return (
     <section
@@ -221,11 +249,16 @@ export default function AccordionGallery() {
             return (
               <div
                 key={item.id}
+                ref={(el) => {
+                  mobileItemRefs.current[index] = el;
+                }}
                 style={{
                   minHeight: isActive ? "340px" : "84px",
                   height: isActive ? "auto" : "84px",
                 }}
-                className="relative w-full rounded-2xl overflow-hidden border border-border/70 bg-[#111214] transition-all duration-300 ease-out motion-reduce:transition-none"
+                className={`relative w-full rounded-2xl overflow-hidden border border-border/70 bg-[#111214] motion-reduce:transition-none ${
+                  isActive ? "transition-all duration-300 ease-out" : ""
+                }`}
               >
                 <Image
                   src={item.image}
@@ -250,7 +283,7 @@ export default function AccordionGallery() {
                 <button
                   type="button"
                   aria-expanded={isActive}
-                  onClick={() => setActiveIndex(index)}
+                  onClick={() => handleMobileSelect(index)}
                   style={{ height: "84px" }}
                   className="relative z-20 w-full flex items-center justify-between gap-4 px-5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
                 >

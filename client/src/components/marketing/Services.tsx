@@ -1,14 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import { servicesData } from "@/data/services";
 import ServiceVisualStage from "./ServiceVisualStage";
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export default function Services() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const pendingMobileScrollRef = useRef<number | null>(null);
   const activeService = servicesData[activeIndex];
+
+  const handleSelect = (index: number, fromClick = false) => {
+    if (index === activeIndex) return;
+    if (fromClick && typeof window !== "undefined" && window.innerWidth < 1024) {
+      pendingMobileScrollRef.current = index;
+    }
+    setActiveIndex(index);
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    const idx = pendingMobileScrollRef.current;
+    if (idx === null) return;
+    pendingMobileScrollRef.current = null;
+
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const el = itemRefs.current[idx];
+    if (!el) return;
+
+    const navbarClearance = 104;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < navbarClearance || rect.top > window.innerHeight * 0.45) {
+      const targetY = Math.max(0, window.scrollY + rect.top - navbarClearance);
+      window.scrollTo({ top: targetY, behavior: "auto" });
+    }
+  }, [activeIndex]);
 
   return (
     <section
@@ -48,7 +78,17 @@ export default function Services() {
               return (
                 <div
                   key={service.slug}
-                  onMouseEnter={() => setActiveIndex(index)}
+                  ref={(el) => {
+                    itemRefs.current[index] = el;
+                  }}
+                  onMouseEnter={() => {
+                    if (
+                      typeof window !== "undefined" &&
+                      window.innerWidth >= 1024
+                    ) {
+                      handleSelect(index, false);
+                    }
+                  }}
                   className="relative py-6 md:py-7 transition-colors"
                 >
                   {/* Subtle left emerald indicator on active discipline */}
@@ -64,8 +104,15 @@ export default function Services() {
                       type="button"
                       aria-expanded={isActive}
                       aria-controls={panelId}
-                      onClick={() => setActiveIndex(index)}
-                      onFocus={() => setActiveIndex(index)}
+                      onClick={() => handleSelect(index, true)}
+                      onFocus={() => {
+                        if (
+                          typeof window !== "undefined" &&
+                          window.innerWidth >= 1024
+                        ) {
+                          handleSelect(index, false);
+                        }
+                      }}
                       className="w-full flex items-center justify-between gap-4 text-left py-1 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
                     >
                       <h3
@@ -94,13 +141,13 @@ export default function Services() {
                       </span>
                     </button>
 
-                    {/* Expandable Details */}
+                    {/* Expandable Details (instant collapse on < lg so scroll anchoring is pixel-exact) */}
                     <div
                       id={panelId}
-                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                      className={`grid motion-reduce:transition-none ${
                         isActive
-                          ? "grid-rows-[1fr] opacity-100"
-                          : "grid-rows-[0fr] opacity-0"
+                          ? "grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-300 ease-out"
+                          : "grid-rows-[0fr] opacity-0 lg:transition-[grid-template-rows,opacity] lg:duration-300 lg:ease-out"
                       }`}
                     >
                       <div className="overflow-hidden">

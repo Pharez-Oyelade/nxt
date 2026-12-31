@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Plus, Minus, ArrowRight } from "lucide-react";
 import Link from "next/link";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const faqs = [
   {
@@ -39,10 +42,33 @@ const faqs = [
 
 export default function FaqClient() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const pendingScrollRef = useRef<number | null>(null);
 
   const toggleAccordion = (index: number) => {
-    setOpenIndex((prev) => (prev === index ? null : index));
+    const next = openIndex === index ? null : index;
+    if (next !== null && typeof window !== "undefined" && window.innerWidth < 1024) {
+      pendingScrollRef.current = next;
+    }
+    setOpenIndex(next);
   };
+
+  useIsomorphicLayoutEffect(() => {
+    const idx = pendingScrollRef.current;
+    if (idx === null) return;
+    pendingScrollRef.current = null;
+
+    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
+    const el = itemRefs.current[idx];
+    if (!el) return;
+
+    const navbarClearance = 104;
+    const rect = el.getBoundingClientRect();
+    if (rect.top < navbarClearance || rect.top > window.innerHeight * 0.55) {
+      const targetY = Math.max(0, window.scrollY + rect.top - navbarClearance);
+      window.scrollTo({ top: targetY, behavior: "auto" });
+    }
+  }, [openIndex]);
 
   return (
     <div className="min-h-screen pt-32 md:pt-40 pb-24 bg-background flex flex-col">
@@ -92,6 +118,9 @@ export default function FaqClient() {
               return (
                 <div
                   key={faq.question}
+                  ref={(el) => {
+                    itemRefs.current[index] = el;
+                  }}
                   className={`rounded-3xl border transition-all duration-300 ${
                     isOpen
                       ? "bg-sidebar border-accent/35 shadow-[0_14px_34px_-18px_rgba(11,11,12,0.16)] dark:shadow-[0_18px_40px_-16px_rgba(0,0,0,0.65)]"
@@ -133,10 +162,10 @@ export default function FaqClient() {
 
                   <div
                     id={panelId}
-                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                    className={`grid motion-reduce:transition-none ${
                       isOpen
-                        ? "grid-rows-[1fr] opacity-100"
-                        : "grid-rows-[0fr] opacity-0"
+                        ? "grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-300 ease-out"
+                        : "grid-rows-[0fr] opacity-0 lg:transition-[grid-template-rows,opacity] lg:duration-300 lg:ease-out"
                     }`}
                   >
                     <div className="overflow-hidden">
