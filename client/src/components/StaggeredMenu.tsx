@@ -60,6 +60,7 @@ export default function StaggeredMenu({
 }: StaggeredMenuProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
   const openRef = useRef(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
@@ -97,8 +98,6 @@ export default function StaggeredMenu({
       if (backdrop) gsap.set(backdrop, { autoAlpha: 0 });
       if (plusHRef.current)
         gsap.set(plusHRef.current, { transformOrigin: "50% 50%", rotate: 0 });
-      if (plusVRef.current)
-        gsap.set(plusVRef.current, { transformOrigin: "50% 50%", rotate: 90 });
       if (iconRef.current)
         gsap.set(iconRef.current, { transformOrigin: "50% 50%", rotate: 0 });
       if (textInnerRef.current) gsap.set(textInnerRef.current, { yPercent: 0 });
@@ -256,10 +255,15 @@ export default function StaggeredMenu({
       if (backdrop) gsap.set(backdrop, { autoAlpha: 0 });
       if (iconRef.current) gsap.set(iconRef.current, { rotate: 0 });
       if (textInnerRef.current) gsap.set(textInnerRef.current, { yPercent: 0 });
+      setIsVisible(false);
       return;
     }
 
-    const tl = gsap.timeline();
+    const tl = gsap.timeline({
+      onComplete: () => {
+        if (!openRef.current) setIsVisible(false);
+      },
+    });
 
     // Panel and pre-layers exit swiftly (exit faster than enter)
     tl.to(
@@ -309,6 +313,7 @@ export default function StaggeredMenu({
     openRef.current = next;
     setOpen(next);
     if (next) {
+      setIsVisible(true);
       playOpen();
       onMenuOpen?.();
     } else {
@@ -387,46 +392,48 @@ export default function StaggeredMenu({
           />
           <span
             ref={plusVRef}
-            className="absolute w-full h-[1.75px] rounded-full bg-current"
+            className="absolute w-full h-[1.75px] rounded-full bg-current rotate-90"
           />
         </span>
       </button>
 
-      {/* Dimmed Backdrop */}
-      <div
-        ref={backdropRef}
-        onClick={closeOnClickAway ? closeMenu : undefined}
-        aria-hidden={!open}
-        className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-[2px] ${
-          open ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-      />
+      {/* Overlay Wrapper: stays visibility:hidden on SSR and when closed to prevent any load flash */}
+      <div className={isVisible ? "visible" : "invisible"}>
+        {/* Dimmed Backdrop */}
+        <div
+          ref={backdropRef}
+          onClick={closeOnClickAway ? closeMenu : undefined}
+          aria-hidden={!open}
+          className={`fixed inset-0 z-[100] bg-black/50 backdrop-blur-[2px] ${
+            open ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        />
 
-      {/* Staggered Color Pre-Layers */}
-      <div
-        ref={preLayersRef}
-        aria-hidden="true"
-        className={`fixed top-0 bottom-0 ${anchorClass} z-[105] w-full sm:w-[420px] pointer-events-none overflow-hidden`}
-      >
-        {colors.slice(0, 3).map((color, idx) => (
-          <div
-            key={`${color}-${idx}`}
-            style={{ backgroundColor: color }}
-            className="sm-prelayer absolute inset-0 will-change-transform"
-          />
-        ))}
-      </div>
+        {/* Staggered Color Pre-Layers */}
+        <div
+          ref={preLayersRef}
+          aria-hidden="true"
+          className={`fixed top-0 bottom-0 ${anchorClass} z-[105] w-full sm:w-[420px] pointer-events-none overflow-hidden`}
+        >
+          {colors.slice(0, 3).map((color, idx) => (
+            <div
+              key={`${color}-${idx}`}
+              style={{ backgroundColor: color }}
+              className="sm-prelayer absolute inset-0 will-change-transform"
+            />
+          ))}
+        </div>
 
-      {/* Main Sliding Menu Panel */}
-      <aside
-        id="nxt-staggered-menu-panel"
-        ref={panelRef}
-        aria-hidden={!open}
-        aria-label="Mobile navigation"
-        className={`fixed top-0 bottom-0 ${anchorClass} z-[110] w-full sm:w-[420px] bg-background ${borderClass} border-border shadow-2xl flex flex-col justify-between px-7 pt-24 pb-8 overflow-y-auto will-change-transform ${
-          open ? "pointer-events-auto" : "pointer-events-none"
-        }`}
-      >
+        {/* Main Sliding Menu Panel */}
+        <aside
+          id="nxt-staggered-menu-panel"
+          ref={panelRef}
+          aria-hidden={!open}
+          aria-label="Mobile navigation"
+          className={`fixed top-0 bottom-0 ${anchorClass} z-[110] w-full sm:w-[420px] bg-background ${borderClass} border-border shadow-2xl flex flex-col justify-between px-7 pt-24 pb-8 overflow-y-auto will-change-transform ${
+            open ? "pointer-events-auto" : "pointer-events-none"
+          }`}
+        >
         {/* Primary Navigation Links */}
         <nav className="flex flex-col gap-3">
           <ul className="flex flex-col gap-2">
@@ -508,6 +515,7 @@ export default function StaggeredMenu({
           </div>
         </div>
       </aside>
+      </div>
     </div>
   );
 }
