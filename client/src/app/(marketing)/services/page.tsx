@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { servicesData } from "@/data/services";
 import type { Metadata } from "next";
 
@@ -10,84 +10,104 @@ export const metadata: Metadata = {
   description: "Strategy, Identity, Design, and Engineering services.",
 };
 
+const METHODOLOGY_STEPS = [
+  {
+    number: "01",
+    title: "Discovery",
+    description:
+      "Uncovering the truth about your audience, market, and business goals to set a solid foundation.",
+  },
+  {
+    number: "02",
+    title: "Strategy & Craft",
+    description:
+      "Mapping the positioning, visual language, and interface architecture needed to stand apart.",
+  },
+  {
+    number: "03",
+    title: "Execution",
+    description:
+      "Shipping fast, accessible design and full-stack engineering built to scale cleanly.",
+  },
+];
+
 export default function ServicesPage() {
   return (
-    <div className="min-h-screen pt-32 pb-24 bg-background">
+    <div className="min-h-screen pt-32 md:pt-40 pb-24 bg-background">
       {/* Hero Section */}
-      <section className="container mx-auto px-6 mb-32 md:mb-40">
+      <section className="container mx-auto px-6 mb-24 md:mb-32">
         <div className="max-w-4xl">
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-fraunces font-bold tracking-tight mb-8">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-fraunces font-semibold tracking-[-0.03em] leading-[1.03] mb-6 text-foreground">
             What we do.
           </h1>
-          <p className="text-xl md:text-3xl text-muted-foreground leading-relaxed">
-            We partner with founders and teams to build products that combine
-            strategy and confidence. Deep identity systems and pixel-perfect
+          <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-2xl">
+            We partner with founders and teams to build products combining
+            strategic clarity, sharp identity systems, and dependable
             engineering.
           </p>
         </div>
       </section>
 
       {/* Services Showcase */}
-      <section className="container mx-auto px-6 flex flex-col gap-32 md:gap-48">
+      <section className="container mx-auto px-6 flex flex-col gap-24 md:gap-36">
         {servicesData.map((service, index) => {
           const isEven = index % 2 === 0;
 
           return (
             <div
               key={service.slug}
-              className={`flex flex-col ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"} gap-12 lg:gap-24 items-center`}
+              className={`flex flex-col ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"} gap-10 lg:gap-16 xl:gap-20 items-center`}
             >
               {/* Image Side */}
               <div className="w-full lg:w-1/2 group">
                 <Link
                   href={`/services/${service.slug}`}
-                  className="block relative aspect-[4/3] rounded-[2rem] overflow-hidden shadow-2xl"
+                  className="block relative aspect-[4/3] rounded-3xl overflow-hidden border border-border/70 bg-[#101412] shadow-[0_20px_50px_-20px_rgba(11,11,12,0.18)] dark:shadow-[0_28px_60px_-18px_rgba(0,0,0,0.7)]"
                 >
                   <Image
                     src={service.heroImage}
-                    alt={service.name}
+                    alt={`${service.name} editorial studio photography`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                    quality={84}
+                    className="object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out motion-reduce:transition-none"
                   />
-                  <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500" />
                 </Link>
               </div>
 
               {/* Text Side */}
               <div className="w-full lg:w-1/2 flex flex-col items-start">
-                <h2 className="text-4xl md:text-6xl font-fraunces font-bold mb-4">
+                <h2 className="text-4xl sm:text-5xl font-fraunces font-semibold tracking-[-0.025em] mb-3 text-foreground">
                   {service.name}
                 </h2>
-                <h3 className="text-xl md:text-2xl text-primary font-medium mb-8 leading-snug">
+                <h3 className="text-lg sm:text-xl text-foreground font-medium mb-4 leading-snug">
                   {service.subtitle}
                 </h3>
-                <p className="text-lg md:text-xl text-muted-foreground mb-10 leading-relaxed">
+                <p className="text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed">
                   {service.description}
                 </p>
 
-                <div className="mb-12 w-full">
-                  <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-5">
-                    Core Capabilities
-                  </h4>
-                  <div className="flex flex-wrap gap-2 md:gap-3">
-                    {service.capabilities.map((cap) => (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 mb-9 w-full">
+                  {service.capabilities.map((cap) => (
+                    <li
+                      key={cap}
+                      className="flex items-center gap-2.5 text-sm text-foreground/85"
+                    >
                       <span
-                        key={cap}
-                        className="px-4 py-2 rounded-full bg-secondary/80 text-foreground text-sm font-medium border border-border/50"
-                      >
-                        {cap}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                        aria-hidden="true"
+                        className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                      />
+                      <span>{cap}</span>
+                    </li>
+                  ))}
+                </ul>
 
                 <Link
                   href={`/services/${service.slug}`}
-                  className="group inline-flex items-center gap-2 px-8 py-4 rounded-full bg-foreground text-background font-medium hover:bg-foreground/90 transition-all hover:scale-105"
+                  className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-sm sm:text-base transition-all active:scale-[0.98]"
                 >
-                  Explore {service.name}
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  <span>Explore {service.name}</span>
+                  <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                 </Link>
               </div>
             </div>
@@ -95,70 +115,70 @@ export default function ServicesPage() {
         })}
       </section>
 
-      {/* Methodology Teaser */}
-      <section className="container mx-auto px-6 mt-40 md:mt-48">
-        <div className="bg-secondary/30 rounded-[2.5rem] p-10 md:p-24 border border-border/50 text-center">
-          <h2 className="text-4xl md:text-6xl font-fraunces font-bold mb-8">
-            Built for impact.
-          </h2>
-          <p className="text-lg md:text-2xl text-muted-foreground max-w-3xl mx-auto mb-20 leading-relaxed">
-            We don't just deliver assets; we embed with your team to deeply
-            understand your market, iterating rapidly until we achieve
-            excellence.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 text-left">
-            <div className="flex flex-col items-center md:items-start">
-              <div className="w-16 h-16 rounded-full bg-background border border-border flex items-center justify-center mb-6 shadow-sm">
-                <span className="text-2xl font-fraunces font-bold text-foreground">
-                  1
-                </span>
-              </div>
-              <h3 className="text-2xl font-bold mb-4">Discovery</h3>
-              <p className="text-muted-foreground text-lg text-center md:text-left leading-relaxed">
-                Uncovering the truth about your audience and business goals to
-                set a solid foundation.
-              </p>
+      {/* Methodology Section */}
+      <section className="container mx-auto px-6 mt-28 md:mt-36">
+        <div className="bg-sidebar rounded-3xl p-8 sm:p-12 lg:p-16 border border-border">
+          <div className="max-w-2xl mb-14 md:mb-16">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground mb-3">
+              <span className="w-2 h-2 rounded-full bg-accent inline-block" />
+              <span>Methodology</span>
             </div>
-            <div className="flex flex-col items-center md:items-start">
-              <div className="w-16 h-16 rounded-full bg-background border border-border flex items-center justify-center mb-6 shadow-sm">
-                <span className="text-2xl font-fraunces font-bold text-foreground">
-                  2
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-fraunces font-semibold tracking-[-0.025em] mb-4 text-foreground">
+              Built for impact.
+            </h2>
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+              We don&apos;t just hand off assets — we embed with your team to
+              understand your market and ship work that lasts.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+            {METHODOLOGY_STEPS.map((step) => (
+              <div
+                key={step.number}
+                className="pt-6 border-t border-border flex flex-col gap-3"
+              >
+                <span className="text-xs font-semibold text-accent">
+                  {step.number}
                 </span>
+                <h3 className="text-2xl font-fraunces font-semibold text-foreground">
+                  {step.title}
+                </h3>
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  {step.description}
+                </p>
               </div>
-              <h3 className="text-2xl font-bold mb-4">Strategy</h3>
-              <p className="text-muted-foreground text-lg text-center md:text-left leading-relaxed">
-                Mapping out the exact steps, visual language, and positioning
-                needed to win in your market.
-              </p>
-            </div>
-            <div className="flex flex-col items-center md:items-start">
-              <div className="w-16 h-16 rounded-full bg-background border border-border flex items-center justify-center mb-6 shadow-sm">
-                <span className="text-2xl font-fraunces font-bold text-foreground">
-                  3
-                </span>
-              </div>
-              <h3 className="text-2xl font-bold mb-4">Execution</h3>
-              <p className="text-muted-foreground text-lg text-center md:text-left leading-relaxed">
-                Building high-performance design and engineering solutions that
-                scale seamlessly.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="container mx-auto px-6 mt-40 mb-10">
-        <div className="flex flex-col items-center text-center">
-          <h2 className="text-5xl md:text-7xl font-fraunces font-bold mb-10">
-            Ready to build?
-          </h2>
+      {/* Bottom Obsidian-Forest CTA */}
+      <section className="container mx-auto px-6 mt-20 md:mt-24">
+        <div
+          style={{ backgroundColor: "#101412" }}
+          className="rounded-3xl border border-border/70 p-8 sm:p-12 lg:p-16 text-[#f3efe7] flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+        >
+          <div className="max-w-xl space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#4eb894]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4eb894]" />
+              <span>Start a Project</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-fraunces font-semibold tracking-[-0.025em] leading-[1.08] text-white">
+              Ready to build?
+            </h2>
+            <p className="text-base text-white/75 leading-relaxed">
+              Tell us about your product and we&apos;ll get back within 24
+              hours.
+            </p>
+          </div>
+
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2 px-10 py-5 rounded-full bg-accent text-accent-foreground font-medium text-lg hover:bg-accent/90 transition-all hover:scale-105 shadow-xl"
+            className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-base transition-all active:scale-[0.98] shrink-0 w-max"
           >
-            Let&apos;s talk about your project
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <span>Let&apos;s talk about your project</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </section>

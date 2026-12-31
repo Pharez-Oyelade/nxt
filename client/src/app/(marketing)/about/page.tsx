@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Quote } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -13,50 +13,52 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen pt-32 pb-24 bg-background">
       {/* Hero Section */}
-      <section className="container mx-auto px-6 mb-32 md:mb-48">
+      <section className="container mx-auto px-6 mb-28 md:mb-36">
         <div className="max-w-4xl">
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-fraunces font-bold tracking-tight mb-8">
+          <h1 className="text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-fraunces font-semibold tracking-[-0.03em] leading-[1.03] mb-6 text-foreground">
             Who we are.
           </h1>
-          <p className="text-xl md:text-3xl text-muted-foreground leading-relaxed">
-            We are an independent agency that partners with ambitious founders
-            to design and engineer digital products that combine deep strategic
-            clarity with flawless execution.
+          <p className="text-lg sm:text-xl md:text-2xl text-muted-foreground leading-relaxed max-w-2xl">
+            We are an independent studio partnering with ambitious founders to
+            design and engineer digital products that combine strategic clarity
+            with dependable execution.
           </p>
         </div>
       </section>
 
       {/* Philosophy Section */}
-      <section className="container mx-auto px-6 mb-32 md:mb-48">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-16 md:gap-24 items-start">
-          <div className="md:sticky md:top-32 mb-8 md:mb-0">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-fraunces font-bold mb-6 leading-tight">
+      <section className="container mx-auto px-6 mb-28 md:mb-36">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 md:gap-16 items-start pt-14 border-t border-border">
+          <div className="md:col-span-5 md:sticky md:top-28">
+            <div className="flex items-center gap-2.5 text-sm font-semibold text-foreground mb-4">
+              <span className="w-2 h-2 rounded-full bg-accent inline-block" />
+              <span>Philosophy</span>
+            </div>
+            <h2 className="text-4xl sm:text-5xl font-fraunces font-semibold tracking-[-0.025em] mb-5 leading-[1.08] text-foreground">
               Unglamorous <br className="hidden md:block" /> Confidence.
             </h2>
-            <p className="text-lg md:text-xl text-primary font-medium">
+            <p className="text-base sm:text-lg text-accent font-medium">
               We believe in substance over spectacle.
             </p>
           </div>
-          <div className="flex flex-col gap-10">
-            <div className="space-y-6">
-              <Quote className="text-primary/30 w-10 h-10" />
-              <p className="text-xl md:text-2xl text-muted-foreground leading-relaxed">
-                Great products aren't built on buzzwords or fleeting trends.
-                They are the result of rigorous research, intentional design,
-                and rock-solid engineering.
-              </p>
-            </div>
+
+          <div className="md:col-span-7 flex flex-col gap-7">
+            <p className="text-xl sm:text-2xl text-foreground font-medium leading-snug">
+              Great products aren&apos;t built on buzzwords or fleeting trends.
+              They are the result of rigorous research, intentional design, and
+              rock-solid engineering.
+            </p>
             <div className="w-16 h-px bg-border" />
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
               We cut through the noise to focus on what actually matters:
               solving real problems for your users and driving measurable growth
-              for your business. We don't just hand off pretty mockups; we embed
-              with your team, taking ownership of the entire lifecycle from the
-              first wireframe to the final deployment.
+              for your business. We don&apos;t just hand off pretty mockups; we
+              embed with your team, taking ownership of the entire lifecycle
+              from the first wireframe to final deployment.
             </p>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
               When you work with us, you get a partner who is as invested in
-              your product's success as you are. We build the thing, and it
+              your product&apos;s success as you are. We build the thing, and it
               works.
             </p>
           </div>
@@ -254,18 +256,31 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="container mx-auto px-6 mt-40 mb-10">
-        <div className="flex flex-col items-center text-center">
-          <h2 className="text-5xl md:text-7xl font-fraunces font-bold mb-10">
-            Ready to build?
-          </h2>
+      {/* Bottom Obsidian-Forest CTA */}
+      <section className="container mx-auto px-6 mt-24 md:mt-32">
+        <div
+          style={{ backgroundColor: "#101412" }}
+          className="rounded-3xl border border-border/70 p-8 sm:p-12 lg:p-16 text-[#f3efe7] flex flex-col lg:flex-row lg:items-end justify-between gap-8"
+        >
+          <div className="max-w-xl space-y-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#4eb894]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4eb894]" />
+              <span>Start a Project</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-fraunces font-semibold tracking-[-0.025em] leading-[1.08] text-white">
+              Ready to build?
+            </h2>
+            <p className="text-base text-white/75 leading-relaxed">
+              Tell us about your product and we&apos;ll respond within 24 hours.
+            </p>
+          </div>
+
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2 px-10 py-5 rounded-full bg-accent text-accent-foreground font-medium text-lg hover:bg-accent/90 transition-all hover:scale-105 shadow-xl"
+            className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-accent hover:bg-accent/90 text-accent-foreground font-medium text-base transition-all active:scale-[0.98] shrink-0 w-max"
           >
-            Let&apos;s talk about your project
-            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            <span>Let&apos;s talk about your project</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </section>
