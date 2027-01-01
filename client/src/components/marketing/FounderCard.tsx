@@ -58,11 +58,11 @@ export default function FounderCard() {
           {/* ── Desktop Blended Portrait Layer (Left 58%, dissolves seamlessly rightward) ── */}
           <div className="hidden lg:block absolute inset-y-0 left-0 w-[58%] overflow-hidden pointer-events-none">
             <Image
-              src="/images/pharez.jpg"
+              src="/images/pharez.webp"
               alt="Pharez Oyelade, Founder and Technical Director at NXT Studio"
               fill
               loading="eager"
-              sizes="58vw"
+              sizes="20vw"
               quality={85}
               style={{ objectPosition: "48% 20%" }}
               className="object-cover saturate-[0.82] contrast-[1.06] group-hover:saturate-100 group-hover:scale-[1.02] transition-all duration-700 ease-out motion-reduce:transition-none"
@@ -92,7 +92,7 @@ export default function FounderCard() {
           {/* ── Mobile Portrait Layer (Top, dissolves seamlessly downward into #101412) ── */}
           <div className="lg:hidden relative w-full h-[360px] sm:h-[420px] overflow-hidden">
             <Image
-              src="/images/pharez.jpg"
+              src="/images/pharez.webp"
               alt="Pharez Oyelade, Founder and Technical Director at NXT Studio"
               fill
               loading="eager"

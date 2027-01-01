@@ -87,7 +87,7 @@ export default function AboutPage() {
               {/* Desktop Blended Portrait Layer (Left 54%, dissolves seamlessly rightward) */}
               <div className="hidden lg:block absolute inset-y-0 left-0 w-[54%] overflow-hidden pointer-events-none">
                 <Image
-                  src="/images/pharez.jpg"
+                  src="/images/pharez.webp"
                   alt="Pharez Oyelade, Founder and Technical Director at NXT Studio"
                   fill
                   loading="eager"
@@ -121,7 +121,7 @@ export default function AboutPage() {
               {/* Mobile Portrait Layer (Top, dissolves seamlessly downward into #101412) */}
               <div className="lg:hidden relative w-full h-[360px] sm:h-[420px] overflow-hidden">
                 <Image
-                  src="/images/pharez.jpg"
+                  src="/images/pharez.webp"
                   alt="Pharez Oyelade, Founder and Technical Director at NXT Studio"
                   fill
                   loading="eager"

@@ -1,44 +1,166 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { ArrowUpRight, Minus, Plus } from "lucide-react";
 import { servicesData } from "@/data/services";
 import ServiceVisualStage from "./ServiceVisualStage";
 
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+// Stable references so React only applies initial SSR styles on mount
+// and never overwrites GSAP's animated inline height/opacity on re-renders.
+const INITIAL_OPEN_STYLE: React.CSSProperties = { height: "auto", opacity: 1 };
+const INITIAL_CLOSED_STYLE: React.CSSProperties = { height: 0, opacity: 0 };
 
 export default function Services() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
   const itemRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const pendingMobileScrollRef = useRef<number | null>(null);
+  const panelRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const tlRef = useRef<gsap.core.Timeline | null>(null);
+
   const activeService = servicesData[activeIndex];
 
-  const handleSelect = (index: number, fromClick = false) => {
-    if (index === activeIndex) return;
-    if (fromClick && typeof window !== "undefined" && window.innerWidth < 1024) {
-      pendingMobileScrollRef.current = index;
+  // Clean up any active GSAP timeline on unmount
+  useEffect(() => {
+    return () => {
+      tlRef.current?.kill();
+    };
+  }, []);
+
+  const selectService = useCallback((nextIndex: number, fromClick = false) => {
+    const prevIndex = activeIndexRef.current;
+    if (nextIndex === prevIndex) return;
+
+    activeIndexRef.current = nextIndex;
+    setActiveIndex(nextIndex);
+
+    tlRef.current?.kill();
+
+    const panels = panelRefs.current;
+    const nextPanel = panels[nextIndex];
+    const nextItem = itemRefs.current[nextIndex];
+    if (!nextPanel) return;
+
+    const isMobile =
+      typeof window !== "undefined" && window.innerWidth < 1024;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      panels.forEach((panel, idx) => {
+        if (!panel) return;
+        gsap.set(panel, {
+          height: idx === nextIndex ? "auto" : 0,
+          opacity: idx === nextIndex ? 1 : 0,
+        });
+      });
+
+      if (fromClick && isMobile && nextItem) {
+        const rect = nextItem.getBoundingClientRect();
+        if (rect.top < 104 || rect.top > window.innerHeight * 0.5) {
+          window.scrollTo({
+            top: Math.max(0, window.scrollY + rect.top - 104),
+            behavior: "auto",
+          });
+        }
+      }
+      return;
     }
-    setActiveIndex(index);
-  };
 
-  useIsomorphicLayoutEffect(() => {
-    const idx = pendingMobileScrollRef.current;
-    if (idx === null) return;
-    pendingMobileScrollRef.current = null;
+    // Measure current rendered heights before starting synchronized tween
+    const currentHeights = panels.map((panel) =>
+      panel ? panel.getBoundingClientRect().height : 0,
+    );
 
-    if (typeof window === "undefined" || window.innerWidth >= 1024) return;
-    const el = itemRefs.current[idx];
-    if (!el) return;
+    // Measure target expanded height of the opening panel without visual flash
+    const prevInlineHeight = nextPanel.style.height;
+    nextPanel.style.height = "auto";
+    const targetHeight = nextPanel.scrollHeight;
+    nextPanel.style.height = prevInlineHeight || `${currentHeights[nextIndex]}px`;
 
-    const navbarClearance = 104;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < navbarClearance || rect.top > window.innerHeight * 0.45) {
-      const targetY = Math.max(0, window.scrollY + rect.top - navbarClearance);
-      window.scrollTo({ top: targetY, behavior: "auto" });
-    }
-  }, [activeIndex]);
+    // Lock every closing panel to its exact current pixel height so both animate in lockstep
+    panels.forEach((panel, idx) => {
+      if (!panel) return;
+      gsap.set(panel, { height: currentHeights[idx] });
+    });
+
+    // For mobile click, track smooth viewport anchor so the tapped header glides cleanly below navbar
+    const shouldAnchorMobile = Boolean(fromClick && isMobile && nextItem);
+    const startViewportTop =
+      shouldAnchorMobile && nextItem
+        ? nextItem.getBoundingClientRect().top
+        : 0;
+    const navbarClearance = 108;
+    const desiredEndTop =
+      startViewportTop < navbarClearance ||
+      startViewportTop > window.innerHeight * 0.42
+        ? navbarClearance
+        : startViewportTop;
+
+    const tl = gsap.timeline({
+      onUpdate: () => {
+        if (!shouldAnchorMobile || !nextItem) return;
+        const p = tl.progress();
+        // Smooth ease-out interpolation of target screen Y while panels cross-animate
+        const eased = 1 - Math.pow(1 - p, 3);
+        const expectedTop =
+          startViewportTop + (desiredEndTop - startViewportTop) * eased;
+        const actualTop = nextItem.getBoundingClientRect().top;
+        const drift = actualTop - expectedTop;
+        if (Math.abs(drift) > 0.5) {
+          window.scrollBy(0, drift);
+        }
+      },
+      onComplete: () => {
+        gsap.set(nextPanel, { height: "auto", opacity: 1 });
+        panels.forEach((panel, idx) => {
+          if (panel && idx !== nextIndex) {
+            gsap.set(panel, { height: 0, opacity: 0 });
+          }
+        });
+      },
+    });
+
+    const duration = 0.42;
+    const ease = "power3.inOut";
+
+    // Close all other open panels in exact lockstep with the opening panel
+    panels.forEach((panel, idx) => {
+      if (!panel || idx === nextIndex) return;
+      if (currentHeights[idx] > 0.5) {
+        tl.to(
+          panel,
+          {
+            height: 0,
+            opacity: 0,
+            duration,
+            ease,
+            overwrite: "auto",
+          },
+          0,
+        );
+      } else {
+        gsap.set(panel, { height: 0, opacity: 0 });
+      }
+    });
+
+    // Simultaneously expand the newly selected panel
+    tl.to(
+      nextPanel,
+      {
+        height: targetHeight,
+        opacity: 1,
+        duration,
+        ease,
+        overwrite: "auto",
+      },
+      0,
+    );
+
+    tlRef.current = tl;
+  }, []);
 
   return (
     <section
@@ -86,7 +208,7 @@ export default function Services() {
                       typeof window !== "undefined" &&
                       window.innerWidth >= 1024
                     ) {
-                      handleSelect(index, false);
+                      selectService(index, false);
                     }
                   }}
                   className="relative py-6 md:py-7 transition-colors"
@@ -104,13 +226,13 @@ export default function Services() {
                       type="button"
                       aria-expanded={isActive}
                       aria-controls={panelId}
-                      onClick={() => handleSelect(index, true)}
+                      onClick={() => selectService(index, true)}
                       onFocus={() => {
                         if (
                           typeof window !== "undefined" &&
                           window.innerWidth >= 1024
                         ) {
-                          handleSelect(index, false);
+                          selectService(index, false);
                         }
                       }}
                       className="w-full flex items-center justify-between gap-4 text-left py-1 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
@@ -141,77 +263,77 @@ export default function Services() {
                       </span>
                     </button>
 
-                    {/* Expandable Details (instant collapse on < lg so scroll anchoring is pixel-exact) */}
+                    {/* Synchronized GSAP Height Container */}
                     <div
                       id={panelId}
-                      className={`grid motion-reduce:transition-none ${
-                        isActive
-                          ? "grid-rows-[1fr] opacity-100 transition-[grid-template-rows,opacity] duration-300 ease-out"
-                          : "grid-rows-[0fr] opacity-0 lg:transition-[grid-template-rows,opacity] lg:duration-300 lg:ease-out"
-                      }`}
+                      ref={(el) => {
+                        panelRefs.current[index] = el;
+                      }}
+                      style={
+                        index === 0 ? INITIAL_OPEN_STYLE : INITIAL_CLOSED_STYLE
+                      }
+                      className="overflow-hidden"
                     >
-                      <div className="overflow-hidden">
-                        <div className="pt-5 pb-2 space-y-6">
-                          {/* Compact inline discipline artifact on Mobile & Tablet (< lg) */}
-                          <div className="lg:hidden">
-                            <ServiceVisualStage service={service} compact />
-                          </div>
+                      <div className="pt-5 pb-2 space-y-6">
+                        {/* Compact inline discipline artifact on Mobile & Tablet (< lg) */}
+                        <div className="lg:hidden">
+                          <ServiceVisualStage service={service} compact />
+                        </div>
 
-                          <div className="space-y-2.5 max-w-[58ch]">
-                            <p className="text-base sm:text-lg font-medium text-foreground leading-snug">
-                              {service.subtitle}
-                            </p>
-                            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                              {service.description}
-                            </p>
-                          </div>
+                        <div className="space-y-2.5 max-w-[58ch]">
+                          <p className="text-base sm:text-lg font-medium text-foreground leading-snug">
+                            {service.subtitle}
+                          </p>
+                          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                            {service.description}
+                          </p>
+                        </div>
 
-                          {/* Concrete Capabilities Grid */}
-                          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
-                            {service.capabilities.map((capability) => (
-                              <li
-                                key={capability}
-                                className="flex items-center gap-2.5 text-sm text-foreground/85"
-                              >
+                        {/* Concrete Capabilities Grid */}
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-1">
+                          {service.capabilities.map((capability) => (
+                            <li
+                              key={capability}
+                              className="flex items-center gap-2.5 text-sm text-foreground/85"
+                            >
+                              <span
+                                aria-hidden="true"
+                                className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
+                              />
+                              <span>{capability}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        {/* Process summary on Mobile & Tablet */}
+                        <div className="lg:hidden pt-1 text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
+                          {service.process.map((step, stepIdx) => (
+                            <span
+                              key={step.title}
+                              className="inline-flex items-center gap-2"
+                            >
+                              <span>{step.title}</span>
+                              {stepIdx < service.process.length - 1 && (
                                 <span
                                   aria-hidden="true"
-                                  className="w-1.5 h-1.5 rounded-full bg-accent shrink-0"
-                                />
-                                <span>{capability}</span>
-                              </li>
-                            ))}
-                          </ul>
+                                  className="opacity-50"
+                                >
+                                  /
+                                </span>
+                              )}
+                            </span>
+                          ))}
+                        </div>
 
-                          {/* Process summary on Mobile & Tablet */}
-                          <div className="lg:hidden pt-1 text-xs text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1">
-                            {service.process.map((step, stepIdx) => (
-                              <span
-                                key={step.title}
-                                className="inline-flex items-center gap-2"
-                              >
-                                <span>{step.title}</span>
-                                {stepIdx < service.process.length - 1 && (
-                                  <span
-                                    aria-hidden="true"
-                                    className="opacity-50"
-                                  >
-                                    /
-                                  </span>
-                                )}
-                              </span>
-                            ))}
-                          </div>
-
-                          <div className="pt-1">
-                            <Link
-                              href={`/services/${service.slug}`}
-                              tabIndex={isActive ? 0 : -1}
-                              className="group/link inline-flex items-center gap-2 text-sm sm:text-base font-medium text-accent hover:text-accent/80 transition-colors py-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
-                            >
-                              <span>Explore {service.name}</span>
-                              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                            </Link>
-                          </div>
+                        <div className="pt-1">
+                          <Link
+                            href={`/services/${service.slug}`}
+                            tabIndex={isActive ? 0 : -1}
+                            className="group/link inline-flex items-center gap-2 text-sm sm:text-base font-medium text-accent hover:text-accent/80 transition-colors py-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-md"
+                          >
+                            <span>Explore {service.name}</span>
+                            <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                          </Link>
                         </div>
                       </div>
                     </div>
